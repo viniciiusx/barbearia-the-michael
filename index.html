@@ -113,7 +113,7 @@
       .hero-meta {
         display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;
       }
-      .hero-meta > span, .hero-meta > a {
+      .hero-meta > span, .hero-meta > a, .hero-meta > button {
         display: inline-flex; align-items: center; gap: 7px;
         padding: 9px 14px; min-height: 40px;
         border: 1px solid rgba(242,198,109,.5);
@@ -123,6 +123,9 @@
         font-size: 14px; font-weight: 600;
       }
       .hero-meta svg { width: 16px; height: 16px; flex: none; color: #f2c66d; }
+      .hero-meta > button { cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+      .hero-meta > button:hover { border-color: #f2c66d; background: rgba(40,33,25,.88); }
+      .hero-meta > button:active { transform: scale(.98); }
       .btn-agendar {
         margin-top: 32px;
         display: inline-flex; align-items: center; gap: 10px;
@@ -298,12 +301,13 @@
       .info-card h3 svg { width: 18px; height: 18px; }
       .info-card p { margin: 0; color: var(--ink); }
       .info-card .sub { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
-      .info-card a.link {
+      .info-card .link {
         display: inline-flex; align-items: center; gap: 6px;
         margin-top: 14px; padding: 8px 0; min-height: 40px;
         color: var(--gold); font-weight: 700; text-decoration: none;
       }
-      .info-card a.link:hover { text-decoration: underline; }
+      .info-card .link:hover { text-decoration: underline; }
+      .info-card button.link { background: none; border: none; cursor: pointer; }
       .hours { list-style: none; margin: 0; padding: 0; }
       .hours li {
         display: flex; justify-content: space-between; gap: 16px;
@@ -680,6 +684,27 @@
       .modal-row b { text-align: right; }
       .modal-actions { display: flex; flex-direction: column; gap: 10px; }
       .modal-actions .btn-ghost { width: 100%; min-height: 52px; }
+      /* Folhinha "Como você quer chegar?": opções grandes de tocar */
+      .route-options { display: grid; gap: 10px; margin-bottom: 12px; }
+      .route-option {
+        display: flex; align-items: center; gap: 14px;
+        min-height: 64px; padding: 14px 18px;
+        background: var(--bg-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px;
+        font-weight: 800; font-size: 17px; text-decoration: none;
+        transition: border-color .15s ease, background .15s ease, transform .15s ease;
+      }
+      .route-option:hover { border-color: var(--gold); background: var(--card-2); }
+      .route-option:active { transform: scale(.99); }
+      .route-option .route-icon {
+        flex: none; width: 40px; height: 40px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--gold-grad); color: var(--gold-ink);
+      }
+      .route-option .route-icon svg { width: 20px; height: 20px; }
+      .route-option .route-arrow { margin-left: auto; flex: none; display: grid; place-items: center; color: var(--gold); }
+      .route-option .route-arrow svg { width: 18px; height: 18px; }
+      .route-cancel { width: 100%; min-height: 54px; }
       .btn-danger { background: var(--red); color: #fff; border: none; border-radius: 999px; font-weight: 800; font-size: 16px; padding: 15px 28px; min-height: 54px; width: 100%; }
       .btn-danger:disabled, .btn-gold:disabled { opacity: .55; cursor: wait; }
       .pix-box { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 18px; background: var(--bg-2); }
@@ -780,10 +805,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             <span id="hero-hours">Carregando horários…</span>
           </span>
-          <span>
+          <button type="button" id="hero-location" aria-haspopup="dialog" aria-label="Rua 5, nº 3470. Abrir opções de rota para a barbearia">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
             Rua 5, nº 3470
-          </span>
+          </button>
           <a href="https://www.instagram.com/barbeariathemichael" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
             @barbeariathemichael
@@ -986,9 +1011,9 @@
             </h3>
             <p>Rua 5, nº 3470</p>
             <p class="sub">CEP 64057-346 · Teresina/PI</p>
-            <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Cinco%2C+3470%2C+64057-346%2C+Teresina%2FPI" target="_blank" rel="noopener">Como chegar
+            <button class="link" id="info-route" type="button" aria-haspopup="dialog">Como chegar
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
-            </a>
+            </button>
           </div>
           <div class="info-card">
             <h3>
@@ -1801,6 +1826,68 @@
           p.textContent = text;
           return p;
         }
+
+        /* ---------- Localização: escolher o app de mapas ---------- */
+        function isAppleDevice() {
+          var ua = navigator.userAgent || "";
+          if (/iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua)) return true;
+          /* iPad mais novo se apresenta como Mac, mas tem tela de toque */
+          return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        }
+        function showRouteOptions() {
+          var modal = openModal();
+          modal.appendChild(modalTitle("Como você quer chegar?"));
+          modal.appendChild(modalDesc("Barbearia The Michael · Rua 5, nº 3470, CEP 64057-346, Teresina-PI. Toque no app que você usa:"));
+          var options = [
+            { name: "Google Maps",
+              url: "https://www.google.com/maps/dir/?api=1&destination=Barbearia+The+Michael%2C+Rua+5%2C+3470%2C+Teresina+-+PI%2C+64057-346",
+              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>' },
+            { name: "Waze",
+              url: "https://waze.com/ul?q=Barbearia%20The%20Michael%2C%20Rua%205%2C%203470%2C%20Teresina%20PI&navigate=yes",
+              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>' }
+          ];
+          /* Apple Maps só aparece em iPhone, iPad e Mac */
+          if (isAppleDevice()) {
+            options.push({ name: "Apple Maps",
+              url: "https://maps.apple.com/?daddr=Barbearia+The+Michael,+Rua+5,+3470,+Teresina,+PI,+64057-346",
+              icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2z"/></svg>' });
+          }
+          var box = document.createElement("div");
+          box.className = "route-options";
+          options.forEach(function (opt) {
+            var a = document.createElement("a");
+            a.className = "route-option";
+            a.href = opt.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.setAttribute("aria-label", "Traçar rota no " + opt.name);
+            var icon = document.createElement("span");
+            icon.className = "route-icon";
+            icon.innerHTML = opt.icon;
+            var label = document.createElement("span");
+            label.textContent = opt.name;
+            var arrow = document.createElement("span");
+            arrow.className = "route-arrow";
+            arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+            a.appendChild(icon);
+            a.appendChild(label);
+            a.appendChild(arrow);
+            a.addEventListener("click", function () {
+              /* Fecha a folhinha depois que o app/aba da rota já abriu */
+              setTimeout(closeModal, 50);
+            });
+            box.appendChild(a);
+          });
+          modal.appendChild(box);
+          var cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn-ghost route-cancel";
+          cancelBtn.textContent = "Cancelar";
+          cancelBtn.addEventListener("click", closeModal);
+          modal.appendChild(cancelBtn);
+        }
+        document.getElementById("hero-location").addEventListener("click", showRouteOptions);
+        document.getElementById("info-route").addEventListener("click", showRouteOptions);
 
         /* ---------- WhatsApp do dono (aviso pronto) ---------- */
         function whatsDest() {
