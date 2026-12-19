@@ -693,6 +693,13 @@
       .pix-box h3 { margin: 0 0 6px; font-size: 16px; }
       .pix-box p { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; }
       .pix-key { word-break: break-all; font-weight: 700; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+      /* Código do agendamento em destaque (necessário p/ cancelar) */
+      .code-box { border: 2px solid var(--gold); border-radius: 14px; padding: 18px 16px; margin-bottom: 18px; background: var(--bg-2); text-align: center; }
+      .code-box .code-label { margin: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); }
+      .code-box .code-value { margin: 8px 0; font-family: "Bebas Neue", "Archivo", sans-serif; font-size: 52px; line-height: 1; letter-spacing: .14em; color: var(--ink); word-break: break-all; }
+      .code-box .code-note { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
+      .cancel-hint { color: var(--ink-2); font-size: 14px; margin: 12px 0 0; }
+      .field input.code-input { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 
       /* ---------- Dono: agendamentos, avaliações, Pix ---------- */
       .booking-day { margin-top: 18px; }
@@ -799,7 +806,7 @@
     <main class="wrap" id="agendar">
       <div class="booking-head">
         <h2>Agende seu horário</h2>
-        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e o WhatsApp abre com o aviso pronto para a barbearia. Se tiver imprevisto, cancele aqui mesmo só com seu telefone.</p>
+        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e o WhatsApp abre com o aviso pronto para a barbearia. Se tiver imprevisto, cancele aqui mesmo com seu telefone e o código do agendamento.</p>
         <p class="schedule-note" id="schedule-note" hidden></p>
       </div>
 
@@ -863,24 +870,29 @@
             <textarea id="obs" rows="2" placeholder="Ex.: degradê baixo, manter o comprimento em cima"></textarea>
           </div>
         </div>
-        <p class="step-error" id="data-error">Informe seu nome e um WhatsApp válido com DDD. O telefone é necessário para cancelar depois, se precisar.</p>
+        <p class="step-error" id="data-error">Informe seu nome e um WhatsApp válido com DDD. O telefone, junto com o código que você vai receber, é necessário para cancelar depois, se precisar.</p>
       </section>
 
       <!-- Cancelar agendamento -->
       <section class="cancel-card" id="cancelar" aria-label="Cancelar agendamento">
         <h2>Teve um imprevisto?</h2>
-        <p>Sem problema e sem burocracia. Coloque só o <strong>telefone</strong> usado no agendamento, veja seus horários e toque em cancelar. O horário é liberado na hora e o WhatsApp abre com o aviso pronto para a barbearia.</p>
+        <p>Sem problema. Coloque o <strong>telefone</strong> e o <strong>código do agendamento</strong> — os dois juntos, para ninguém ver nem cancelar o horário de outra pessoa. O horário é liberado na hora e o WhatsApp abre com o aviso pronto para a barbearia.</p>
         <button class="btn-cancel-open" id="btn-cancel-open" type="button" aria-expanded="false">Cancelar agendamento</button>
         <form class="cancel-form" id="cancel-form" hidden novalidate>
           <div class="fields">
-            <div class="field full">
+            <div class="field">
               <label for="cancel-phone">Telefone usado no agendamento</label>
               <input id="cancel-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex.: (86) 99999-9999" />
             </div>
+            <div class="field">
+              <label for="cancel-code">Código do agendamento</label>
+              <input id="cancel-code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: A1B2C3" />
+            </div>
           </div>
+          <p class="cancel-hint">O código aparece na tela de confirmação quando você agenda e também vai na mensagem do WhatsApp. Perdeu o código? Chame a barbearia no WhatsApp que ela cancela pra você.</p>
           <p class="form-msg" id="cancel-msg" hidden></p>
           <div class="cancel-results" id="cancel-results" aria-live="polite"></div>
-          <button class="btn-danger" id="btn-cancel-submit" type="submit" style="margin-top:16px">Buscar meus agendamentos</button>
+          <button class="btn-danger" id="btn-cancel-submit" type="submit" style="margin-top:16px">Buscar meu agendamento</button>
         </form>
       </section>
 
@@ -1885,7 +1897,8 @@
             "• Telefone: " + phoneLabel,
             "• Serviço: " + service.name + " — " + money(service.price),
             "• Dia: " + dateLabel(date),
-            "• Horário: " + time
+            "• Horário: " + time,
+            "• Código do agendamento: " + code
           ];
           if (obs) lines.push("• Observação: " + obs);
           var whatsLink = openWhatsApp(lines);
@@ -1901,6 +1914,41 @@
             ["Nome", nome],
             ["WhatsApp", phoneLabel]
           ]));
+
+          /* Código em destaque: é ele, junto com o telefone,
+             que permite cancelar depois sem expor outros clientes. */
+          var codeBox = document.createElement("div");
+          codeBox.className = "code-box";
+          var codeLabel = document.createElement("p");
+          codeLabel.className = "code-label";
+          codeLabel.textContent = "Código do agendamento";
+          codeBox.appendChild(codeLabel);
+          var codeValue = document.createElement("p");
+          codeValue.className = "code-value";
+          codeValue.textContent = code;
+          codeBox.appendChild(codeValue);
+          var codeNote = document.createElement("p");
+          codeNote.className = "code-note";
+          codeNote.textContent = "Guarde este código: você precisa dele, junto com seu telefone, para cancelar.";
+          codeBox.appendChild(codeNote);
+          var copyCodeBtn = document.createElement("button");
+          copyCodeBtn.type = "button";
+          copyCodeBtn.className = "btn-ghost";
+          copyCodeBtn.style.width = "100%";
+          copyCodeBtn.style.minHeight = "50px";
+          copyCodeBtn.textContent = "Copiar código";
+          copyCodeBtn.addEventListener("click", function () {
+            function doneCode() { copyCodeBtn.textContent = "Código copiado!"; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(doneCode, function () {
+                copyCodeBtn.textContent = "Copie o código acima";
+              });
+            } else {
+              copyCodeBtn.textContent = "Copie o código acima";
+            }
+          });
+          codeBox.appendChild(copyCodeBtn);
+          modal.appendChild(codeBox);
 
           /* Pix do sinal, só se o dono cadastrou a chave */
           if (schedule && schedule.pix_key) {
@@ -1943,7 +1991,7 @@
 
           var note = document.createElement("p");
           note.className = "whats-note";
-          note.textContent = "Precisou cancelar depois? Volte aqui no site, coloque só seu telefone em “Cancelar agendamento” e pronto — sem código, sem burocracia.";
+          note.textContent = "Precisou cancelar depois? Volte aqui no site, em “Cancelar agendamento”, e coloque seu telefone junto com o código acima.";
           modal.appendChild(note);
 
           var actions = document.createElement("div");
@@ -1973,7 +2021,7 @@
           fetchBookedSlots();
         }
 
-        /* ---------- Cancelar agendamento (cliente, só telefone) ---------- */
+        /* ---------- Cancelar agendamento (cliente: telefone + código) ---------- */
         var elCancelForm = document.getElementById("cancel-form");
         var elCancelMsg = document.getElementById("cancel-msg");
         var elCancelResults = document.getElementById("cancel-results");
@@ -1996,7 +2044,7 @@
           return dateLabel(new Date(+parts[0], +parts[1] - 1, +parts[2]));
         }
 
-        function renderCancelResults(list, phone) {
+        function renderCancelResults(list, phone, code) {
           elCancelResults.innerHTML = "";
           list.forEach(function (bk) {
             var card = document.createElement("div");
@@ -2019,7 +2067,8 @@
             var price = parsePrice(bk.price);
             meta.textContent = cancelDateLabel(bk.booking_date) +
               (bk.client_name ? " · " + String(bk.client_name) : "") +
-              (isFinite(price) ? " · " + money(price) : "");
+              (isFinite(price) ? " · " + money(price) : "") +
+              " · Código " + code;
             card.appendChild(meta);
 
             var btn = document.createElement("button");
@@ -2027,14 +2076,14 @@
             btn.className = "booking-cancel";
             btn.textContent = "Cancelar este agendamento";
             btn.addEventListener("click", function () {
-              confirmClientCancel(bk, phone);
+              confirmClientCancel(bk, phone, code);
             });
             card.appendChild(btn);
             elCancelResults.appendChild(card);
           });
         }
 
-        function confirmClientCancel(bk, phone) {
+        function confirmClientCancel(bk, phone, code) {
           var serviceName = String(bk.service_name || "Serviço");
           var dayText = cancelDateLabel(bk.booking_date);
           var timeText = String(bk.booking_time || "").slice(0, 5);
@@ -2062,13 +2111,13 @@
           yesBtn.addEventListener("click", function () {
             yesBtn.disabled = true;
             yesBtn.textContent = "Cancelando…";
-            rpc("cancel_barbearia_booking_by_phone", { p_id: bk.id, p_phone: phone }).then(function (ok) {
+            rpc("cancel_barbearia_booking", { p_code: code, p_phone: phone }).then(function (ok) {
               if (!ok) {
                 yesBtn.disabled = false;
                 yesBtn.textContent = "Sim, cancelar agendamento";
                 msgSlot.innerHTML = "";
                 msgSlot.appendChild(modalMsg(
-                  "Não foi possível cancelar esse agendamento. Ele pode já estar cancelado — feche esta janela, busque de novo pelo telefone e confira.", "error"));
+                  "Não foi possível cancelar esse agendamento. Ele pode já estar cancelado — feche esta janela, confira o telefone e o código e busque de novo.", "error"));
                 return;
               }
               closeModal();
@@ -2082,6 +2131,7 @@
                 "• Serviço: " + serviceName,
                 "• Dia: " + dayText,
                 "• Horário: " + timeText,
+                "• Código do agendamento: " + code,
                 "",
                 "O horário foi liberado. Obrigado!"
               ];
@@ -2122,6 +2172,7 @@
         elCancelForm.addEventListener("submit", function (e) {
           e.preventDefault();
           var phone = normalizeClientPhone(document.getElementById("cancel-phone").value);
+          var code = document.getElementById("cancel-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
           elCancelMsg.hidden = true;
           elCancelResults.innerHTML = "";
           if (!validClientPhone(phone)) {
@@ -2129,26 +2180,29 @@
             document.getElementById("cancel-phone").focus();
             return;
           }
+          if (!code) {
+            cancelMsg("Digite também o código do agendamento. Ele apareceu na tela de confirmação e foi na mensagem do WhatsApp.", "error");
+            document.getElementById("cancel-code").focus();
+            return;
+          }
           elCancelSubmit.disabled = true;
           elCancelSubmit.textContent = "Buscando…";
-          rpc("list_barbearia_bookings_by_phone", { p_phone: phone }).then(function (data) {
+          rpc("find_barbearia_booking", { p_phone: phone, p_code: code }).then(function (data) {
             elCancelSubmit.disabled = false;
-            elCancelSubmit.textContent = "Buscar meus agendamentos";
+            elCancelSubmit.textContent = "Buscar meu agendamento";
             var list = Array.isArray(data) ? data.filter(function (bk) {
               return bk && String(bk.status || "").toLowerCase().indexOf("cancel") === -1;
-            }) : [];
+            }).slice(0, 1) : [];
             if (!list.length) {
-              cancelMsg("Não encontramos nenhum agendamento futuro para esse telefone. Confira se digitou o mesmo número usado no agendamento, com DDD.", "error");
+              cancelMsg("Não encontramos esse agendamento. Confira o telefone e o código.", "error");
               return;
             }
-            cancelMsg(list.length === 1
-              ? "Encontramos 1 agendamento futuro neste telefone. Toque em cancelar no horário que teve imprevisto."
-              : "Encontramos " + list.length + " agendamentos futuros neste telefone. Toque em cancelar no horário que teve imprevisto.", "ok");
-            renderCancelResults(list, phone);
+            cancelMsg("Encontramos seu agendamento. Confira os dados e toque em cancelar se teve imprevisto.", "ok");
+            renderCancelResults(list, phone, code);
           }).catch(function () {
             elCancelSubmit.disabled = false;
-            elCancelSubmit.textContent = "Buscar meus agendamentos";
-            cancelMsg("Não foi possível buscar seus agendamentos agora. Verifique sua internet e tente de novo.", "error");
+            elCancelSubmit.textContent = "Buscar meu agendamento";
+            cancelMsg("Não foi possível buscar seu agendamento agora. Verifique sua internet e tente de novo.", "error");
           });
         });
 
