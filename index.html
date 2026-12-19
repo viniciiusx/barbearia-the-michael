@@ -252,6 +252,26 @@
       .field input::placeholder, .field textarea::placeholder { color: var(--ink-2); }
       .field input:focus, .field textarea:focus { border-color: var(--gold); outline: none; }
 
+      /* Passo 4: só aparece depois de escolher dia + horário */
+      #step-data.just-revealed { animation: data-reveal .45s ease both; }
+      @keyframes data-reveal {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #step-data.just-revealed { animation: none; }
+      }
+      .chosen-summary {
+        background: var(--card); border: 1px solid var(--gold);
+        border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+      }
+      .chosen-summary .chosen-title {
+        margin: 0; font-size: 12px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: .07em; color: var(--gold);
+      }
+      .chosen-summary .chosen-main { margin: 6px 0 0; font-weight: 800; font-size: 17px; line-height: 1.35; }
+      .chosen-summary .chosen-sub { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+
       /* ---------- Info ---------- */
       .info { margin-top: 56px; }
       .info-grid {
@@ -707,15 +727,21 @@
           <span class="hint">Horários liberados pela barbearia</span>
         </div>
         <div class="times" id="times" role="group" aria-label="Horários"></div>
-        <p class="times-note" id="times-note">Horários riscados já estão agendados. Escolha um horário livre.</p>
+        <p class="times-note" id="times-note">Horários riscados já estão agendados. Escolha um horário livre para preencher suas informações.</p>
         <p class="step-error">Escolha um horário para continuar.</p>
       </section>
 
-      <!-- Passo 4: dados -->
-      <section class="step" id="step-data">
+      <!-- Passo 4: informações (aparece após escolher dia + horário) -->
+      <section class="step" id="step-data" hidden>
         <div class="step-head">
           <span class="step-num">4</span>
-          <h3>Seus dados</h3>
+          <h3>Suas informações</h3>
+          <span class="hint">Quase lá — falta só confirmar</span>
+        </div>
+        <div class="chosen-summary" aria-live="polite">
+          <p class="chosen-title">Você escolheu</p>
+          <p class="chosen-main" id="chosen-main"></p>
+          <p class="chosen-sub" id="chosen-sub"></p>
         </div>
         <div class="fields">
           <div class="field">
@@ -1061,6 +1087,9 @@
         var elServices = document.getElementById("services");
         var elDays = document.getElementById("days");
         var elTimes = document.getElementById("times");
+        var elStepData = document.getElementById("step-data");
+        var elChosenMain = document.getElementById("chosen-main");
+        var elChosenSub = document.getElementById("chosen-sub");
         var elNome = document.getElementById("nome");
         var elTelefone = document.getElementById("telefone");
         var elObs = document.getElementById("obs");
@@ -1340,6 +1369,7 @@
               btn.setAttribute("aria-pressed", "true");
               clearMissing("step-time");
               updateSummary();
+              revealDataStep();
             });
             elTimes.appendChild(btn);
           });
@@ -1348,7 +1378,7 @@
           if (note) {
             if (bookedLoading) note.textContent = "Conferindo quais horários já estão agendados…";
             else if (bookedError) note.textContent = "Não foi possível conferir os horários já agendados agora. Você ainda pode tentar confirmar — se o horário estiver ocupado, avisamos na hora.";
-            else note.textContent = "Horários riscados já estão agendados. Escolha um horário livre.";
+            else note.textContent = "Horários riscados já estão agendados. Escolha um horário livre para preencher suas informações.";
           }
         }
 
@@ -1442,8 +1472,49 @@
           });
         }
 
+        /* ---------- Passo 4: suas informações ----------
+           A etapa fica oculta até o cliente escolher dia + horário.
+           Ao tocar no horário ela aparece, a página rola até ela e,
+           em aparelhos com mouse/teclado, o foco vai para o nome
+           (no celular não abrimos o teclado à força: o cliente toca
+           no campo quando estiver pronto).
+           Depois de aparecer, ela não some mais: trocar o dia ou o
+           horário mantém tudo o que já foi preenchido. */
+        function updateChosenSummary() {
+          elChosenMain.textContent = state.service
+            ? state.service.name + " · " + money(state.service.price)
+            : "Falta escolher o serviço no passo 1";
+          var sub = "";
+          if (state.date) {
+            var label = dateLabel(state.date);
+            sub = label.charAt(0).toUpperCase() + label.slice(1);
+            sub += state.time ? " às " + state.time : " · escolha um horário no passo 3";
+          }
+          elChosenSub.textContent = sub;
+        }
+
+        function revealDataStep() {
+          if (!state.date || !state.time) return;
+          updateChosenSummary();
+          if (!elStepData.hidden) return; // já visível: não rola de novo
+          elStepData.hidden = false;
+          elStepData.classList.add("just-revealed");
+          setTimeout(function () { elStepData.classList.remove("just-revealed"); }, 600);
+          requestAnimationFrame(function () {
+            elStepData.scrollIntoView({ behavior: "smooth", block: "start" });
+            var finePointer = window.matchMedia &&
+              window.matchMedia("(pointer: fine)").matches;
+            if (finePointer) {
+              setTimeout(function () {
+                (elNome.value.trim() ? elTelefone : elNome).focus({ preventScroll: true });
+              }, 550);
+            }
+          });
+        }
+
         /* ---------- Resumo ---------- */
         function updateSummary() {
+          updateChosenSummary();
           if (!state.service) {
             elSummaryMain.textContent = "Escolha o serviço";
             elSummarySub.textContent = "Depois dia, horário e nome";
