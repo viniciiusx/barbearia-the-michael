@@ -448,6 +448,51 @@
       .day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
       .day-actions .btn-ghost { font-size: 13px; padding: 8px 14px; min-height: 40px; }
 
+      /* Editor de serviços e preços */
+      .svc-head {
+        display: grid; grid-template-columns: minmax(0, 1fr) 132px 92px;
+        gap: 10px; padding-bottom: 8px;
+        font-size: 13px; font-weight: 700; color: var(--ink-2);
+      }
+      .svc-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) 132px 92px;
+        gap: 10px; align-items: center;
+        padding: 12px 0; border-top: 1px solid var(--line);
+      }
+      .svc-row input {
+        width: 100%; background: var(--bg-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; min-height: 52px; font-size: 16px;
+      }
+      .svc-row input::placeholder { color: var(--ink-2); }
+      .svc-row input:focus { border-color: var(--gold); outline: none; }
+      .svc-row input.invalid { border-color: var(--error); }
+      .svc-price-wrap { position: relative; }
+      .svc-price-wrap .prefix {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--ink-2); font-weight: 700; font-size: 14px; pointer-events: none;
+      }
+      .svc-price-wrap input { padding-left: 42px; font-variant-numeric: tabular-nums; }
+      .svc-remove {
+        background: transparent; color: var(--error);
+        border: 2px solid var(--line); border-radius: 999px;
+        font-weight: 700; font-size: 14px;
+        padding: 10px 8px; min-height: 52px; width: 100%;
+      }
+      .svc-remove:hover { border-color: var(--error); }
+      .svc-add {
+        width: 100%; min-height: 54px; margin-top: 16px;
+        background: transparent; color: var(--gold);
+        border: 2px dashed var(--line); border-radius: 999px;
+        font-weight: 800; font-size: 15px; padding: 12px 18px;
+      }
+      .svc-add:hover { border-color: var(--gold); }
+      @media (max-width: 560px) {
+        .svc-head { display: none; }
+        .svc-row { grid-template-columns: minmax(0, 1fr) 92px; }
+        .svc-name-wrap { grid-column: 1 / -1; }
+      }
+
       .blocked-form { display: flex; gap: 10px; flex-wrap: wrap; }
       .blocked-form input[type="date"] {
         flex: 1 1 180px; background: var(--bg-2); color: var(--ink);
@@ -665,7 +710,7 @@
         <div class="owner-head-inner">
           <div>
             <h2>Área do dono</h2>
-            <p class="sub">Barbearia The Michael · dias e horários</p>
+            <p class="sub">Barbearia The Michael · dias, horários e preços</p>
           </div>
           <button class="owner-close" id="owner-close" type="button">Fechar</button>
         </div>
@@ -704,16 +749,48 @@
           });
         }
 
-        var SERVICES = [
+        /* Serviços padrão — usados só enquanto o servidor ainda não
+           tiver o campo "services" salvo (ou se ele vier vazio).
+           Depois que o dono salva na área dele, valem os do servidor. */
+        var DEFAULT_SERVICES = [
           { name: "Corte", price: 30 },
           { name: "Corte + Sobrancelha", price: 35 },
-          { name: "Corte + Barba", price: 45 },
-          { name: "Corte + Pigmentação", price: 40 },
-          { name: "Corte + Sobrancelha + Pigmentação", price: 45 },
-          { name: "Corte + Barba + Sobrancelha", price: 50, badge: "Completo" },
+          { name: "Corte + Barba + Sobrancelha", price: 50 },
+          { name: "Corte e Barba", price: 45 },
+          { name: "Corte e Pigmentação", price: 40 },
+          { name: "Sobrancelha", price: 5 },
           { name: "Barba", price: 15 },
-          { name: "Sobrancelha", price: 5 }
+          { name: "Corte + Sobrancelha + Pigmentação", price: 45 }
         ];
+
+        function cloneServices(list) {
+          return list.map(function (s) { return { name: s.name, price: s.price }; });
+        }
+
+        /* Aceita 35, "35", "35,50", "35.50" e "R$ 35,50".
+           Devolve NaN quando não dá para entender o valor. */
+        function parsePrice(value) {
+          if (typeof value === "number") return value;
+          var text = String(value == null ? "" : value).trim()
+            .replace(/^R\$\s*/i, "").replace(/\s+/g, "");
+          if (!text) return NaN;
+          if (text.indexOf(",") !== -1) text = text.replace(/\./g, "").replace(",", ".");
+          if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(text)) return NaN;
+          return Number(text);
+        }
+
+        function normalizeServices(raw) {
+          if (!Array.isArray(raw) || !raw.length) return cloneServices(DEFAULT_SERVICES);
+          var clean = [];
+          raw.forEach(function (item) {
+            if (!item || typeof item !== "object") return;
+            var name = String(item.name == null ? "" : item.name).trim();
+            var price = parsePrice(item.price);
+            if (!name || !isFinite(price) || price < 0) return;
+            clean.push({ name: name, price: Math.round(price * 100) / 100 });
+          });
+          return clean.length ? clean : cloneServices(DEFAULT_SERVICES);
+        }
 
         var DAYS_AHEAD = 14;   // mostra até 14 dias com horário livre
         var SCAN_DAYS = 60;    // procura dias livres nos próximos 60 dias
@@ -745,7 +822,12 @@
         function defaultSchedule() {
           var days = {};
           for (var i = 0; i < 7; i++) days[String(i)] = (i === 0) ? [] : DEFAULT_SLOTS.slice();
-          return { days: days, blocked_dates: [], whatsapp: FALLBACK_WHATSAPP };
+          return {
+            days: days,
+            blocked_dates: [],
+            whatsapp: FALLBACK_WHATSAPP,
+            services: cloneServices(DEFAULT_SERVICES)
+          };
         }
 
         function normalizeSchedule(raw) {
@@ -767,7 +849,15 @@
           blocked = blocked.filter(function (d, idx) { return blocked.indexOf(d) === idx; }).sort();
           var whats = String(raw.whatsapp || "").replace(/\D/g, "");
           if (whats.length < 12) whats = FALLBACK_WHATSAPP;
-          return { days: days, blocked_dates: blocked, whatsapp: whats };
+          /* Mantém qualquer outro campo que já exista na agenda salva,
+             para o salvamento nunca apagar nada que não conhecemos. */
+          var out = {};
+          Object.keys(raw).forEach(function (key) { out[key] = raw[key]; });
+          out.days = days;
+          out.blocked_dates = blocked;
+          out.whatsapp = whats;
+          out.services = normalizeServices(raw.services);
+          return out;
         }
 
         function cloneSchedule(s) { return JSON.parse(JSON.stringify(s)); }
@@ -788,7 +878,18 @@
         var elSummaryPrice = document.getElementById("summary-price");
         var elScheduleNote = document.getElementById("schedule-note");
 
-        function money(v) { return "R$ " + v.toFixed(2).replace(".", ","); }
+        function money(v) {
+          return "R$ " + Number(v).toLocaleString("pt-BR", {
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+          });
+        }
+        /* Preço do cartão: sem centavos quando é valor redondo (R$ 30),
+           com centavos quando tem (R$ 35,50). */
+        function cardPrice(v) {
+          return Number(v).toLocaleString("pt-BR", {
+            minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2
+          });
+        }
         function sameDay(a, b) {
           return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
         }
@@ -879,26 +980,64 @@
           document.getElementById("footer-hours").textContent = footerText;
         }
 
-        /* ---------- Serviços ---------- */
-        SERVICES.forEach(function (svc, i) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "service";
-          btn.setAttribute("aria-pressed", "false");
-          btn.innerHTML =
-            (svc.badge ? '<span class="badge">' + svc.badge + "</span>" : "") +
-            '<span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>' +
-            '<span class="name">' + svc.name + "</span>" +
-            '<span class="price"><small>R$</small> ' + svc.price + "</span>";
-          btn.addEventListener("click", function () {
-            state.service = svc;
-            var all = elServices.querySelectorAll(".service");
-            for (var j = 0; j < all.length; j++) all[j].setAttribute("aria-pressed", j === i ? "true" : "false");
-            clearMissing("step-service");
-            updateSummary();
+        /* ---------- Serviços (vindos do servidor) ---------- */
+        function currentServices() {
+          return (schedule && schedule.services && schedule.services.length)
+            ? schedule.services
+            : DEFAULT_SERVICES;
+        }
+
+        function renderServices() {
+          var list = currentServices();
+          var selectedName = state.service ? state.service.name : null;
+          state.service = null;
+          elServices.innerHTML = "";
+          list.forEach(function (svc) {
+            var selected = selectedName !== null && svc.name === selectedName;
+            if (selected) state.service = svc;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "service";
+            btn.setAttribute("aria-pressed", selected ? "true" : "false");
+            btn.setAttribute("aria-label", svc.name + ", " + money(svc.price));
+
+            if (svc.name === "Corte + Barba + Sobrancelha") {
+              var badge = document.createElement("span");
+              badge.className = "badge";
+              badge.textContent = "Completo";
+              btn.appendChild(badge);
+            }
+            var check = document.createElement("span");
+            check.className = "check";
+            check.setAttribute("aria-hidden", "true");
+            check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+            btn.appendChild(check);
+
+            var name = document.createElement("span");
+            name.className = "name";
+            name.textContent = svc.name;
+            btn.appendChild(name);
+
+            var price = document.createElement("span");
+            price.className = "price";
+            var small = document.createElement("small");
+            small.textContent = "R$";
+            price.appendChild(small);
+            price.appendChild(document.createTextNode(" " + cardPrice(svc.price)));
+            btn.appendChild(price);
+
+            btn.addEventListener("click", function () {
+              state.service = svc;
+              var all = elServices.querySelectorAll(".service");
+              for (var j = 0; j < all.length; j++) {
+                all[j].setAttribute("aria-pressed", all[j] === btn ? "true" : "false");
+              }
+              clearMissing("step-service");
+              updateSummary();
+            });
+            elServices.appendChild(btn);
           });
-          elServices.appendChild(btn);
-        });
+        }
 
         /* ---------- Dias (somente os liberados pelo dono) ---------- */
         function buildDays() {
@@ -1022,6 +1161,7 @@
             state.time = null;
           }
           renderHoursInfo();
+          renderServices();
           buildDays();
           buildTimes();
           updateSummary();
@@ -1302,7 +1442,7 @@
           var el = document.getElementById("owner-dirty");
           if (el) el.textContent = isDirty()
             ? "Você tem alterações não salvas."
-            : "Tudo salvo. O cliente já vê esses horários.";
+            : "Tudo salvo. O cliente já vê essas informações.";
         }
         function daySummary(wd) {
           var slots = draft.days[String(wd)];
@@ -1319,11 +1459,38 @@
           intro.innerHTML = "<h3>Dias e horários de atendimento</h3>" +
             '<p class="desc">Ligue o dia e marque os horários em que você atende. ' +
             "O cliente só consegue escolher o que estiver marcado aqui. " +
+            "Os <strong>serviços e preços</strong> ficam logo abaixo dos dias. " +
             "Depois de mexer, toque em <strong>Salvar alterações</strong> no fim da página.</p>";
           elOwnerBody.appendChild(intro);
 
           DAY_ORDER.forEach(function (wd) {
             elOwnerBody.appendChild(buildWeekdayCard(wd));
+          });
+
+          /* Serviços e preços */
+          var servicesCard = document.createElement("div");
+          servicesCard.className = "owner-card";
+          servicesCard.innerHTML = "<h3>Serviços e preços</h3>" +
+            '<p class="desc">Edite o nome e o valor de cada serviço, adicione um novo ou remova o que não oferece mais. ' +
+            "É isso que o cliente vê na página e o valor que vai na mensagem do WhatsApp. " +
+            "Depois de mexer, toque em <strong>Salvar alterações</strong>.</p>" +
+            '<div class="svc-head" aria-hidden="true"><span>Nome do serviço</span><span>Valor</span><span></span></div>' +
+            '<div id="svc-list"></div>' +
+            '<button type="button" class="svc-add" id="svc-add">+ Adicionar serviço</button>';
+          elOwnerBody.appendChild(servicesCard);
+          renderServiceRows();
+          document.getElementById("svc-add").addEventListener("click", function () {
+            if (!Array.isArray(draft.services)) draft.services = [];
+            draft.services.push({ name: "", price: "" });
+            confirmAllClosed = false;
+            renderServiceRows();
+            refreshDirty();
+            var names = elOwnerBody.querySelectorAll("#svc-list .svc-name");
+            var last = names[names.length - 1];
+            if (last) {
+              last.scrollIntoView({ behavior: "smooth", block: "center" });
+              last.focus({ preventScroll: true });
+            }
           });
 
           /* Bloquear datas */
@@ -1567,6 +1734,132 @@
           return card;
         }
 
+        /* ----- Editor de serviços e preços ----- */
+        function priceInputValue(price) {
+          if (typeof price === "number" && isFinite(price)) {
+            return price % 1 ? price.toFixed(2).replace(".", ",") : String(price);
+          }
+          return price == null ? "" : String(price);
+        }
+
+        function renderServiceRows() {
+          var list = document.getElementById("svc-list");
+          if (!list) return;
+          if (!Array.isArray(draft.services) || !draft.services.length) {
+            draft.services = cloneServices(DEFAULT_SERVICES);
+          }
+          list.innerHTML = "";
+          draft.services.forEach(function (svc, i) {
+            var row = document.createElement("div");
+            row.className = "svc-row";
+
+            var nameWrap = document.createElement("div");
+            nameWrap.className = "svc-name-wrap";
+            var nameInput = document.createElement("input");
+            nameInput.type = "text";
+            nameInput.className = "svc-name";
+            nameInput.value = svc.name || "";
+            nameInput.placeholder = "Nome do serviço";
+            nameInput.maxLength = 80;
+            nameInput.setAttribute("aria-label", "Nome do serviço " + (i + 1));
+            nameInput.addEventListener("input", function () {
+              svc.name = nameInput.value;
+              nameInput.classList.remove("invalid");
+              confirmAllClosed = false;
+              refreshDirty();
+            });
+            nameWrap.appendChild(nameInput);
+            row.appendChild(nameWrap);
+
+            var priceWrap = document.createElement("div");
+            priceWrap.className = "svc-price-wrap";
+            var prefix = document.createElement("span");
+            prefix.className = "prefix";
+            prefix.textContent = "R$";
+            prefix.setAttribute("aria-hidden", "true");
+            var priceInput = document.createElement("input");
+            priceInput.type = "text";
+            priceInput.className = "svc-price";
+            priceInput.inputMode = "decimal";
+            priceInput.value = priceInputValue(svc.price);
+            priceInput.placeholder = "0,00";
+            priceInput.setAttribute("aria-label",
+              "Valor de " + (svc.name && svc.name.trim() ? svc.name.trim() : "serviço " + (i + 1)) + ", em reais");
+            priceInput.addEventListener("input", function () {
+              var parsed = parsePrice(priceInput.value);
+              /* Valor válido vira número; inválido fica como texto
+                 para a validação do salvamento apontar o erro. */
+              svc.price = isFinite(parsed) ? Math.round(parsed * 100) / 100 : priceInput.value;
+              priceInput.classList.remove("invalid");
+              confirmAllClosed = false;
+              refreshDirty();
+            });
+            priceWrap.appendChild(prefix);
+            priceWrap.appendChild(priceInput);
+            row.appendChild(priceWrap);
+
+            var remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "svc-remove";
+            remove.textContent = "Remover";
+            remove.setAttribute("aria-label",
+              "Remover " + (svc.name && svc.name.trim() ? svc.name.trim() : "serviço " + (i + 1)));
+            remove.addEventListener("click", function () {
+              if (draft.services.length <= 1) {
+                ownerMsg("Precisa ficar pelo menos um serviço na lista para o cliente poder agendar.", "error");
+                return;
+              }
+              draft.services.splice(i, 1);
+              confirmAllClosed = false;
+              renderServiceRows();
+              refreshDirty();
+            });
+            row.appendChild(remove);
+
+            list.appendChild(row);
+          });
+        }
+
+        /* Confere nome e valor de cada serviço antes de salvar.
+           Se algo estiver errado, mostra o erro, marca o campo
+           e devolve false para nada ser salvo. */
+        function validateServices() {
+          if (!Array.isArray(draft.services) || !draft.services.length) {
+            ownerMsg("Adicione pelo menos um serviço com nome e valor antes de salvar.", "error");
+            return false;
+          }
+          var rows = elOwnerBody.querySelectorAll("#svc-list .svc-row");
+          for (var i = 0; i < draft.services.length; i++) {
+            var svc = draft.services[i];
+            var name = String(svc.name == null ? "" : svc.name).trim();
+            var price = parsePrice(svc.price);
+            var row = rows[i];
+            var nameInput = row ? row.querySelector(".svc-name") : null;
+            var priceInput = row ? row.querySelector(".svc-price") : null;
+            if (!name) {
+              if (nameInput) nameInput.classList.add("invalid");
+              ownerMsg("Confira os serviços: o nome do serviço " + (i + 1) +
+                " está vazio. Dê um nome a ele ou toque em Remover.", "error");
+              return false;
+            }
+            if (!isFinite(price)) {
+              if (priceInput) priceInput.classList.add("invalid");
+              ownerMsg('Confira os serviços: o valor de "' + name +
+                '" está vazio ou inválido. Digite um valor como 35 ou 35,50.', "error");
+              return false;
+            }
+            if (price < 0) {
+              if (priceInput) priceInput.classList.add("invalid");
+              ownerMsg('Confira os serviços: o valor de "' + name +
+                '" não pode ser negativo.', "error");
+              return false;
+            }
+            svc.name = name;
+            svc.price = Math.round(price * 100) / 100;
+          }
+          return true;
+        }
+
         function renderBlockedList() {
           var list = document.getElementById("blocked-list");
           var empty = document.getElementById("blocked-empty");
@@ -1614,6 +1907,9 @@
 
         function saveSchedule() {
           var btn = document.getElementById("owner-save");
+          /* Serviços primeiro: nome vazio ou valor inválido/negativo
+             barra o salvamento inteiro, sem gravar nada. */
+          if (!validateServices()) return;
           var whats = normalizeWhatsapp(draft.whatsapp);
           if (whats.length < 12 || whats.length > 13) {
             ownerMsg("Confira o número de WhatsApp: digite com DDD, ex.: (86) 99999-9999.", "error");
@@ -1640,8 +1936,9 @@
             savedSnapshot = JSON.stringify(draft);
             confirmAllClosed = false;
             applySchedule(cloneSchedule(draft), false);
+            renderServiceRows();
             refreshDirty();
-            ownerMsg("Salvo! Os dias e horários já estão valendo para o cliente.", "ok");
+            ownerMsg("Salvo! Dias, horários e preços já estão valendo para o cliente.", "ok");
           }).catch(function () {
             btn.disabled = false;
             btn.textContent = "Salvar alterações";
@@ -1650,6 +1947,7 @@
         }
 
         /* ---------- Início ---------- */
+        renderServices();
         buildDays();
         buildTimes();
         updateSummary();
