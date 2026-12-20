@@ -202,6 +202,57 @@
         border: 1px solid var(--line); border-radius: 12px;
         background: var(--card); color: var(--ink-2); font-size: 14px;
       }
+      /* ---------- Fila de hoje (painel público) ----------
+         Só horário + primeiro nome dos agendamentos de hoje.
+         O dono liga/desliga no #dono (show_queue na agenda). */
+      .today-queue {
+        margin-top: 28px; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 22px;
+      }
+      .queue-head { display: flex; align-items: baseline; gap: 12px; }
+      .queue-head h3 {
+        font-family: "Bebas Neue", "Archivo", sans-serif; font-weight: 400;
+        font-size: 30px; line-height: 1; margin: 0;
+        text-transform: uppercase; letter-spacing: .02em;
+      }
+      .queue-count { margin-left: auto; color: var(--ink-2); font-size: 13px; font-weight: 700; white-space: nowrap; }
+      .queue-sub { color: var(--ink-2); font-size: 14px; margin: 6px 0 0; }
+      .queue-list {
+        list-style: none; margin: 14px 0 0; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+      }
+      .queue-list li {
+        display: flex; align-items: baseline; gap: 12px; min-width: 0;
+        background: var(--bg-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 14px;
+      }
+      .queue-list .q-time {
+        font-family: "Bebas Neue", "Archivo", sans-serif;
+        font-size: 26px; line-height: 1; color: var(--gold);
+        font-variant-numeric: tabular-nums; flex: none;
+      }
+      .queue-list .q-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+      .queue-list .q-tag {
+        margin-left: auto; flex: none;
+        font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+        color: var(--ink-2);
+      }
+      .queue-list li.next { border-color: var(--gold); }
+      .queue-list li.next .q-tag { color: var(--gold-2); }
+      .queue-list li.past { opacity: .45; }
+      .queue-list li.past .q-time { color: var(--ink-2); }
+      .queue-empty, .queue-loading { color: var(--ink-2); margin: 14px 0 0; font-weight: 600; }
+      /* Dono: liga/desliga da fila de hoje */
+      .queue-toggle-row {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--bg-2); border: 1px solid var(--line);
+        border-radius: 14px; padding: 16px;
+      }
+      .queue-toggle-text { min-width: 0; }
+      .queue-toggle-text .t-title { display: block; font-weight: 800; font-size: 16px; }
+      .queue-toggle-text .t-status { display: block; color: var(--ink-2); font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+      .queue-toggle-row .switch { margin-left: auto; }
       .step { margin-top: 40px; scroll-margin-top: 20px; }
       .step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
       .step-num {
@@ -1055,6 +1106,20 @@
         <p class="schedule-note" id="schedule-note" hidden></p>
       </div>
 
+      <!-- Fila de hoje: só horário + primeiro nome de quem já
+           agendou hoje. O dono liga/desliga no #dono; desligado,
+           esta seção nem aparece. -->
+      <section class="today-queue" id="today-queue" hidden aria-label="Fila de hoje">
+        <div class="queue-head">
+          <h3>Fila de hoje</h3>
+          <span class="queue-count" id="queue-count"></span>
+        </div>
+        <p class="queue-sub">Quem já garantiu horário hoje na barbearia.</p>
+        <p class="queue-loading" id="queue-loading" hidden>Carregando a fila de hoje…</p>
+        <ul class="queue-list" id="queue-list" aria-live="polite"></ul>
+        <p class="queue-empty" id="queue-empty" hidden>Nenhum agendamento por enquanto — garanta seu horário</p>
+      </section>
+
       <!-- Passo 1: serviço -->
       <section class="step" id="step-service">
         <div class="step-head">
@@ -1455,7 +1520,8 @@
             services: cloneServices(DEFAULT_SERVICES),
             reviews: [],
             pix_key: "",
-            pix_percent: 50
+            pix_percent: 50,
+            show_queue: true
           };
         }
 
@@ -1490,6 +1556,9 @@
           out.pix_key = String(raw.pix_key == null ? "" : raw.pix_key).trim();
           var pct = parsePrice(raw.pix_percent);
           out.pix_percent = isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 50;
+          /* Fila de hoje: ligada por padrão; só desliga quando o
+             dono salva show_queue: false no #dono. */
+          out.show_queue = raw.show_queue !== false;
           return out;
         }
 
@@ -1531,6 +1600,9 @@
         var bookedSlots = [];        // horários já agendados no dia escolhido
         var bookedLoading = false;
         var bookedError = false;
+        var queueItems = null;       // fila de hoje; null = ainda não carregou
+        var queueError = false;
+        var queueRequest = 0;        // ignora resposta antiga da fila
 
         var elServices = document.getElementById("services");
         var elDays = document.getElementById("days");
@@ -1545,6 +1617,11 @@
         var elSummarySub = document.getElementById("summary-sub");
         var elSummaryPrice = document.getElementById("summary-price");
         var elScheduleNote = document.getElementById("schedule-note");
+        var elTodayQueue = document.getElementById("today-queue");
+        var elQueueCount = document.getElementById("queue-count");
+        var elQueueLoading = document.getElementById("queue-loading");
+        var elQueueList = document.getElementById("queue-list");
+        var elQueueEmpty = document.getElementById("queue-empty");
 
         function money(v) {
           return "R$ " + Number(v).toLocaleString("pt-BR", {
@@ -2113,6 +2190,106 @@
             "https://wa.me/" + dest + "?text=" + encodeURIComponent(msg);
         }
 
+        /* ---------- Fila de hoje (painel público) ----------
+           Mostra só horário + primeiro nome dos agendamentos
+           confirmados de hoje, em ordem. Nada de telefone,
+           serviço ou valor. O dono liga/desliga no #dono
+           (show_queue na agenda; ausente = ligado). Desligado,
+           a seção nem aparece — e nem buscamos a fila. */
+        function queueEnabled() {
+          return !schedule || schedule.show_queue !== false;
+        }
+
+        function renderTodayQueue() {
+          if (!elTodayQueue) return;
+          /* Desligado pelo dono (ou fila não carregou): sem seção. */
+          if (!queueEnabled() || queueError) {
+            elTodayQueue.hidden = true;
+            return;
+          }
+          elTodayQueue.hidden = false;
+          elQueueList.innerHTML = "";
+          if (queueItems === null) {
+            elQueueCount.textContent = "";
+            elQueueLoading.hidden = false;
+            elQueueEmpty.hidden = true;
+            return;
+          }
+          elQueueLoading.hidden = true;
+          elQueueEmpty.hidden = queueItems.length > 0;
+          elQueueCount.textContent = queueItems.length
+            ? queueItems.length + (queueItems.length === 1 ? " agendamento" : " agendamentos")
+            : "";
+          var now = new Date();
+          var nowMins = now.getHours() * 60 + now.getMinutes();
+          var nextMarked = false;
+          queueItems.forEach(function (item) {
+            var li = document.createElement("li");
+            var isPast = slotToMins(item.time) < nowMins;
+            var isNext = !isPast && !nextMarked;
+            if (isNext) nextMarked = true;
+            if (isPast) li.className = "past";
+            else if (isNext) li.className = "next";
+            var time = document.createElement("span");
+            time.className = "q-time";
+            time.textContent = item.time;
+            var name = document.createElement("span");
+            name.className = "q-name";
+            /* Só o primeiro nome, via textContent. */
+            name.textContent = item.firstName;
+            li.appendChild(time);
+            li.appendChild(name);
+            if (isPast || isNext) {
+              var tag = document.createElement("span");
+              tag.className = "q-tag";
+              tag.textContent = isPast ? "já foi" : "próximo";
+              li.appendChild(tag);
+            }
+            elQueueList.appendChild(li);
+          });
+        }
+
+        function fetchTodayQueue() {
+          if (!queueEnabled()) {
+            queueRequest++;
+            renderTodayQueue();
+            return;
+          }
+          var request = ++queueRequest;
+          renderTodayQueue();
+          rpc("get_barbearia_today_queue", {}).then(function (data) {
+            if (request !== queueRequest) return;
+            if (!Array.isArray(data)) {
+              queueError = true;
+              renderTodayQueue();
+              return;
+            }
+            queueError = false;
+            queueItems = data.map(function (row) {
+              if (!row || typeof row !== "object") return null;
+              var time = String(row.booking_time || "").slice(0, 5);
+              /* Mesmo se vier nome completo, só o primeiro aparece. */
+              var firstName = String(row.first_name || "").trim().split(/\s+/)[0] || "";
+              if (!/^\d{2}:\d{2}$/.test(time) || !firstName) return null;
+              return { time: time, firstName: firstName };
+            }).filter(function (item) { return item !== null; })
+              .sort(function (a, b) {
+                return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
+              });
+            renderTodayQueue();
+          }).catch(function () {
+            if (request !== queueRequest) return;
+            /* Sem resposta do servidor, a seção some em vez de
+               mostrar uma fila errada ou vazia sem ser verdade.
+               Numa atualização que falha, mantém a última fila. */
+            if (queueItems === null) queueError = true;
+            renderTodayQueue();
+          });
+        }
+
+        /* Com a página aberta, quem já foi vai esmaecendo sozinho. */
+        setInterval(renderTodayQueue, 60000);
+
         function applySchedule(raw, isFallback) {
           schedule = normalizeSchedule(raw);
           scheduleIsFallback = !!isFallback;
@@ -2133,6 +2310,9 @@
           buildDays();
           buildTimes();
           updateSummary();
+          /* Fila de hoje acompanha a agenda: ao carregar e logo
+             após o dono salvar o liga/desliga no #dono. */
+          fetchTodayQueue();
           if (state.date) fetchBookedSlots();
         }
 
@@ -2680,6 +2860,7 @@
           buildTimes();
           updateSummary();
           fetchBookedSlots();
+          fetchTodayQueue();
         }
 
         /* ---------- Cancelar agendamento (cliente: telefone + código) ---------- */
@@ -2817,6 +2998,7 @@
               wrap.appendChild(whatsBtn);
               elCancelResults.appendChild(wrap);
               if (state.date) fetchBookedSlots();
+              fetchTodayQueue();
               document.getElementById("cancelar").scrollIntoView({ behavior: "smooth", block: "start" });
             }).catch(function () {
               yesBtn.disabled = false;
@@ -3186,6 +3368,52 @@
           });
           renderFinance();
           if (ownerFinance === null && !ownerFinanceError) loadOwnerFinance();
+
+          /* Fila de hoje no site: o dono liga/desliga o painel
+             público. Salva junto com a agenda (show_queue),
+             preservando todos os outros campos. */
+          var queueCard = document.createElement("div");
+          queueCard.className = "owner-card";
+          var queueTitle = document.createElement("h3");
+          queueTitle.textContent = "Fila de hoje no site";
+          queueCard.appendChild(queueTitle);
+          var queueDesc = document.createElement("p");
+          queueDesc.className = "desc";
+          queueDesc.textContent = "Quando está ligado, o cliente vê na página a fila de hoje: só o horário e o primeiro nome de quem já agendou hoje — sem telefone, sem serviço e sem valor. Desligado, essa parte some do site. Depois de mexer, toque em Salvar alterações.";
+          queueCard.appendChild(queueDesc);
+          var queueRow = document.createElement("div");
+          queueRow.className = "queue-toggle-row";
+          var queueText = document.createElement("div");
+          queueText.className = "queue-toggle-text";
+          var queueLabel = document.createElement("span");
+          queueLabel.className = "t-title";
+          queueLabel.textContent = "Mostrar fila de hoje no site";
+          var queueStatus = document.createElement("span");
+          queueStatus.className = "t-status";
+          queueText.appendChild(queueLabel);
+          queueText.appendChild(queueStatus);
+          queueRow.appendChild(queueText);
+          var queueToggle = document.createElement("button");
+          queueToggle.type = "button";
+          queueToggle.className = "switch";
+          queueToggle.setAttribute("aria-label", "Mostrar fila de hoje no site");
+          function paintQueueToggle() {
+            var on = draft.show_queue !== false;
+            queueToggle.setAttribute("aria-pressed", on ? "true" : "false");
+            queueStatus.textContent = on
+              ? "Ligado — o cliente vê a fila de hoje."
+              : "Desligado — a fila não aparece no site.";
+          }
+          paintQueueToggle();
+          queueToggle.addEventListener("click", function () {
+            draft.show_queue = draft.show_queue === false;
+            confirmAllClosed = false;
+            paintQueueToggle();
+            refreshDirty();
+          });
+          queueRow.appendChild(queueToggle);
+          queueCard.appendChild(queueRow);
+          elOwnerBody.appendChild(queueCard);
 
           DAY_ORDER.forEach(function (wd) {
             elOwnerBody.appendChild(buildWeekdayCard(wd));
@@ -3853,6 +4081,7 @@
               renderOwnerBookings();
               loadOwnerBookings();
               if (state.date) fetchBookedSlots();
+              fetchTodayQueue();
               ownerMsg("Agendamento cancelado e horário liberado.", "ok");
             }).catch(function () {
               yesBtn.disabled = false;
@@ -4710,7 +4939,7 @@
             applySchedule(cloneSchedule(draft), false);
             renderServiceRows();
             refreshDirty();
-            ownerMsg("Salvo! Dias, horários, preços e Pix já estão valendo para o cliente.", "ok");
+            ownerMsg("Salvo! Dias, horários, preços, Pix e a fila de hoje já estão valendo para o cliente.", "ok");
           }).catch(function () {
             btn.disabled = false;
             btn.textContent = "Salvar alterações";
