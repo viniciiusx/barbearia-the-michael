@@ -915,6 +915,12 @@
       .booking-item.cancelled .booking-status { border-color: var(--error); color: var(--error); }
       .booking-meta { color: var(--ink-2); font-size: 14px; margin: 8px 0 0; line-height: 1.6; }
       .booking-meta a { color: var(--gold); font-weight: 700; }
+      .booking-obs {
+        margin: 10px 0 0; color: var(--gold-2);
+        font-size: 14.5px; font-style: italic; line-height: 1.55;
+        overflow-wrap: anywhere; white-space: pre-wrap;
+      }
+      .booking-obs b { font-style: normal; }
       .booking-cancel { margin-top: 12px; background: transparent; color: var(--error); border: 2px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 14px; padding: 9px 18px; min-height: 44px; }
       .booking-cancel:hover { border-color: var(--error); }
       .booking-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -3141,7 +3147,8 @@
               p_date: isoDate(state.date),
               p_time: state.time,
               p_name: nome,
-              p_phone: phone
+              p_phone: phone,
+              p_observation: obsText || null
             }).then(function (result) {
               if (result === "OCUPADO") {
                 confirmBtn.disabled = false;
@@ -4743,6 +4750,17 @@
               meta.appendChild(wa);
             }
             item.appendChild(meta);
+
+            var observation = String(bk.observation || "").trim();
+            if (observation) {
+              var obs = document.createElement("p");
+              obs.className = "booking-obs";
+              var obsLabel = document.createElement("b");
+              obsLabel.textContent = "Obs.: ";
+              obs.appendChild(obsLabel);
+              obs.appendChild(document.createTextNode(observation));
+              item.appendChild(obs);
+            }
 
             if (!cancelled) {
               var cancelBtn = document.createElement("button");
