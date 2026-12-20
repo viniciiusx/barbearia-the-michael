@@ -253,6 +253,14 @@
         font-variant-numeric: tabular-nums; flex: none;
       }
       .queue-list .q-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+      /* Próximos horários marcados: dia + data curta numa linha
+         própria acima do horário e do nome. */
+      .queue-list li.upcoming-item { flex-wrap: wrap; }
+      .queue-list .q-date {
+        flex: 1 1 100%;
+        font-size: 13px; font-weight: 800; letter-spacing: .04em;
+        color: var(--gold-2); font-variant-numeric: tabular-nums;
+      }
       .queue-list .q-tag {
         margin-left: auto; flex: none;
         font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
@@ -1346,14 +1354,16 @@
       </div>
 
       <!-- Fila de hoje: só horário + primeiro nome de quem já
-           agendou hoje. O profissional liga/desliga no #profissional; desligado,
+           agendou hoje. Sem ninguém hoje, a mesma seção mostra os
+           próximos horários marcados (dia, horário e primeiro nome).
+           O profissional liga/desliga no #profissional; desligado,
            esta seção nem aparece. -->
       <section class="today-queue" id="today-queue" hidden aria-label="Fila de hoje">
         <div class="queue-head">
-          <h3>Fila de hoje</h3>
+          <h3 id="queue-title">Fila de hoje</h3>
           <span class="queue-count" id="queue-count"></span>
         </div>
-        <p class="queue-sub">Quem já garantiu horário hoje na barbearia.</p>
+        <p class="queue-sub" id="queue-sub">Quem já garantiu horário hoje na barbearia.</p>
         <p class="queue-loading" id="queue-loading" hidden>Carregando a fila de hoje…</p>
         <ul class="queue-list" id="queue-list" aria-live="polite"></ul>
         <p class="queue-empty" id="queue-empty" hidden>Nenhum agendamento por enquanto — garanta seu horário</p>
@@ -1840,6 +1850,7 @@
         var bookedLoading = false;
         var bookedError = false;
         var queueItems = null;       // fila de hoje; null = ainda não carregou
+        var upcomingItems = null;    // próximos marcados; null = ainda não buscou
         var queueError = false;
         var queueRequest = 0;        // ignora resposta antiga da fila
         var queueHasAnimated = false; // entrada escalonada só na 1ª carga
@@ -1858,6 +1869,8 @@
         var elSummaryPrice = document.getElementById("summary-price");
         var elScheduleNote = document.getElementById("schedule-note");
         var elTodayQueue = document.getElementById("today-queue");
+        var elQueueTitle = document.getElementById("queue-title");
+        var elQueueSub = document.getElementById("queue-sub");
         var elQueueCount = document.getElementById("queue-count");
         var elQueueLoading = document.getElementById("queue-loading");
         var elQueueList = document.getElementById("queue-list");
@@ -2454,7 +2467,9 @@
 
         /* ---------- Fila de hoje (painel público) ----------
            Mostra só horário + primeiro nome dos agendamentos
-           confirmados de hoje, em ordem. Nada de telefone,
+           confirmados de hoje, em ordem. Sem ninguém hoje, busca
+           os próximos horários marcados e mostra na mesma seção
+           (dia, horário e primeiro nome). Nada de telefone,
            serviço ou valor. O profissional liga/desliga no #profissional
            (show_queue na agenda; ausente = ligado). Desligado,
            a seção nem aparece — e nem buscamos a fila. */
@@ -2471,30 +2486,53 @@
           }
           elTodayQueue.hidden = false;
           elQueueList.innerHTML = "";
-          if (queueItems === null) {
+          /* Carregando a fila de hoje — ou, com hoje vazio, os próximos. */
+          if (queueItems === null || (queueItems.length === 0 && upcomingItems === null)) {
+            elQueueTitle.textContent = "Fila de hoje";
+            elQueueSub.textContent = "Quem já garantiu horário hoje na barbearia.";
+            elTodayQueue.setAttribute("aria-label", "Fila de hoje");
             elQueueCount.textContent = "";
+            elQueueLoading.textContent = queueItems === null
+              ? "Carregando a fila de hoje…"
+              : "Carregando os próximos horários marcados…";
             elQueueLoading.hidden = false;
             elQueueEmpty.hidden = true;
             return;
           }
           elQueueLoading.hidden = true;
-          elQueueEmpty.hidden = queueItems.length > 0;
-          elQueueCount.textContent = queueItems.length
-            ? queueItems.length + (queueItems.length === 1 ? " agendamento" : " agendamentos")
+          /* Hoje vazio e há próximos: a seção vira "Próximos horários
+             marcados". Com gente hoje, comportamento de sempre. */
+          var showUpcoming = queueItems.length === 0 && upcomingItems.length > 0;
+          var items = showUpcoming ? upcomingItems : queueItems;
+          elQueueTitle.textContent = showUpcoming ? "Próximos horários marcados" : "Fila de hoje";
+          elQueueSub.textContent = showUpcoming
+            ? "Ninguém agendou pra hoje ainda — estes são os próximos horários já marcados na barbearia."
+            : "Quem já garantiu horário hoje na barbearia.";
+          elTodayQueue.setAttribute("aria-label", showUpcoming ? "Próximos horários marcados" : "Fila de hoje");
+          elQueueEmpty.hidden = items.length > 0;
+          elQueueCount.textContent = items.length
+            ? items.length + (items.length === 1 ? " agendamento" : " agendamentos")
             : "";
-          var animateQueue = queueItems.length > 0 && !queueHasAnimated;
+          var animateQueue = items.length > 0 && !queueHasAnimated;
           if (animateQueue) queueHasAnimated = true;
           elQueueList.classList.toggle("queue-enter", animateQueue);
           var now = new Date();
           var nowMins = now.getHours() * 60 + now.getMinutes();
           var nextMarked = false;
-          queueItems.forEach(function (item) {
+          items.forEach(function (item) {
             var li = document.createElement("li");
-            var isPast = slotToMins(item.time) < nowMins;
+            var isPast = !showUpcoming && slotToMins(item.time) < nowMins;
             var isNext = !isPast && !nextMarked;
             if (isNext) nextMarked = true;
             if (isPast) li.className = "past";
             else if (isNext) li.className = "next";
+            if (showUpcoming) {
+              li.classList.add("upcoming-item");
+              var date = document.createElement("span");
+              date.className = "q-date";
+              date.textContent = item.dateLabel;
+              li.appendChild(date);
+            }
             var time = document.createElement("span");
             time.className = "q-time";
             time.textContent = item.time;
@@ -2511,6 +2549,48 @@
               li.appendChild(tag);
             }
             elQueueList.appendChild(li);
+          });
+        }
+
+        /* Hoje vazio: busca os próximos agendamentos marcados
+           (dia, horário e primeiro nome). Se a busca falhar ou não
+           houver próximos, fica a mensagem de fila vazia. */
+        function fetchUpcomingQueue(request) {
+          rpc("get_barbearia_upcoming_queue", {}).then(function (data) {
+            if (request !== queueRequest) return;
+            if (!Array.isArray(data)) {
+              upcomingItems = [];
+              renderTodayQueue();
+              return;
+            }
+            upcomingItems = data.map(function (row) {
+              if (!row || typeof row !== "object") return null;
+              var parts = String(row.booking_date || "").split("-");
+              var time = String(row.booking_time || "").slice(0, 5);
+              /* Mesmo se vier nome completo, só o primeiro aparece. */
+              var firstName = String(row.first_name || "").trim().split(/\s+/)[0] || "";
+              if (parts.length !== 3 || !/^\d{2}:\d{2}$/.test(time) || !firstName) return null;
+              var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+              if (isNaN(d.getTime()) || d.getFullYear() !== +parts[0] ||
+                  d.getMonth() !== +parts[1] - 1 || d.getDate() !== +parts[2]) return null;
+              var weekday = WEEKDAYS_SHORT[d.getDay()];
+              return {
+                date: String(row.booking_date),
+                dateLabel: weekday.charAt(0).toUpperCase() + weekday.slice(1) +
+                  ", " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1),
+                time: time,
+                firstName: firstName
+              };
+            }).filter(function (item) { return item !== null; })
+              .sort(function (a, b) {
+                var ka = a.date + " " + a.time, kb = b.date + " " + b.time;
+                return ka < kb ? -1 : (ka > kb ? 1 : 0);
+              });
+            renderTodayQueue();
+          }).catch(function () {
+            if (request !== queueRequest) return;
+            upcomingItems = [];
+            renderTodayQueue();
           });
         }
 
@@ -2541,7 +2621,15 @@
               .sort(function (a, b) {
                 return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
               });
-            renderTodayQueue();
+            if (queueItems.length === 0) {
+              /* Sem ninguém hoje: mostra os próximos marcados.
+                 Numa atualização, mantém os últimos enquanto busca. */
+              renderTodayQueue();
+              fetchUpcomingQueue(request);
+            } else {
+              upcomingItems = null;
+              renderTodayQueue();
+            }
           }).catch(function () {
             if (request !== queueRequest) return;
             /* Sem resposta do servidor, a seção some em vez de
