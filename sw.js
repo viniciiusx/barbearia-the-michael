@@ -38,7 +38,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body || '',
     icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    badge: 'badge.png',
     vibrate: [200, 100, 200],
     data: { url: data.url || '/#dono' },
   };
