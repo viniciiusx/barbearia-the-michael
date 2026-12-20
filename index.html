@@ -534,6 +534,26 @@
         border-radius: var(--radius); padding: 22px; margin-bottom: 16px;
       }
       .owner-card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+      /* Abas da área do profissional: Agendamentos primeiro e em
+         destaque (é onde ele cancela cliente), depois o resto. */
+      .owner-tabs {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        margin: 0 0 16px;
+      }
+      .owner-tab {
+        flex: 1 1 auto; min-height: 52px; padding: 12px 16px;
+        background: var(--card); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 999px;
+        font-weight: 800; font-size: 15px; white-space: nowrap;
+        transition: transform .18s cubic-bezier(.34, 1.4, .64, 1),
+          border-color .18s ease, background-color .18s ease, color .18s ease;
+      }
+      .owner-tab:hover { border-color: var(--gold); }
+      .owner-tab:active { transform: scale(.96); transition-duration: .07s; }
+      .owner-tab[aria-selected="true"] {
+        background: var(--gold-grad); border-color: var(--gold); color: var(--gold-ink);
+        box-shadow: 0 8px 22px rgba(224, 170, 62, .3);
+      }
       .owner-card .desc { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; }
       .owner .field { margin-bottom: 14px; }
       .btn-gold {
@@ -881,13 +901,7 @@
       .pix-box h3 { margin: 0 0 6px; font-size: 16px; }
       .pix-box p { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; }
       .pix-key { word-break: break-all; font-weight: 700; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-      /* Código do agendamento em destaque (necessário p/ cancelar) */
-      .code-box { border: 2px solid var(--gold); border-radius: 14px; padding: 18px 16px; margin-bottom: 18px; background: var(--bg-2); text-align: center; }
-      .code-box .code-label { margin: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); }
-      .code-box .code-value { margin: 8px 0; font-family: "Bebas Neue", "Archivo", sans-serif; font-size: 52px; line-height: 1; letter-spacing: .14em; color: var(--ink); word-break: break-all; }
-      .code-box .code-note { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
       .cancel-hint { color: var(--ink-2); font-size: 14px; margin: 12px 0 0; }
-      .field input.code-input { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 
       /* ---------- Profissional: agendamentos, avaliações, Pix ---------- */
       .booking-day { margin-top: 18px; }
@@ -1246,7 +1260,6 @@
       .modal > *:nth-child(3) { animation-delay: .1s; }
       .modal > *:nth-child(4) { animation-delay: .15s; }
       .modal > *:nth-child(n+5) { animation-delay: .2s; }
-      .modal .code-box { animation-delay: .24s; }
 
       /* Selo de sucesso: círculo e check se desenham em dourado */
       .success-seal {
@@ -1349,7 +1362,7 @@
     <main class="wrap" id="agendar">
       <div class="booking-head">
         <h2>Agende seu horário</h2>
-        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e a barbearia já recebe o aviso aqui pelo site/app — tudo sem sair da página. Se tiver imprevisto, cancele aqui mesmo com seu telefone e o código do agendamento.</p>
+        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e a barbearia já recebe o aviso aqui pelo site/app — tudo sem sair da página. Se tiver imprevisto, cancele aqui mesmo informando só o telefone usado no agendamento.</p>
         <p class="schedule-note" id="schedule-note" hidden></p>
       </div>
 
@@ -1429,29 +1442,25 @@
             <textarea id="obs" rows="2" placeholder="Ex.: degradê baixo, manter o comprimento em cima"></textarea>
           </div>
         </div>
-        <p class="step-error" id="data-error">Informe seu nome e um WhatsApp válido com DDD. O telefone, junto com o código que você vai receber, é necessário para cancelar depois, se precisar.</p>
+        <p class="step-error" id="data-error">Informe seu nome e um WhatsApp válido com DDD. É esse telefone que você usa depois, se precisar cancelar.</p>
       </section>
 
       <!-- Cancelar agendamento -->
       <section class="cancel-card" id="cancelar" aria-label="Cancelar agendamento">
         <h2>Teve um imprevisto?</h2>
-        <p>Sem problema. Coloque o <strong>telefone</strong> e o <strong>código do agendamento</strong> — os dois juntos, para ninguém ver nem cancelar o horário de outra pessoa. O horário é liberado na hora e a barbearia já recebe o aviso aqui pelo site/app.</p>
+        <p>Sem problema. Coloque só o <strong>telefone usado no agendamento</strong> e a gente mostra seus próximos horários para você escolher qual cancelar. O horário é liberado na hora e a barbearia já recebe o aviso aqui pelo site/app.</p>
         <button class="btn-cancel-open" id="btn-cancel-open" type="button" aria-expanded="false">Cancelar agendamento</button>
         <form class="cancel-form" id="cancel-form" hidden novalidate>
           <div class="fields">
-            <div class="field">
+            <div class="field full">
               <label for="cancel-phone">Telefone usado no agendamento</label>
               <input id="cancel-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex.: (86) 99999-9999" />
             </div>
-            <div class="field">
-              <label for="cancel-code">Código do agendamento</label>
-              <input id="cancel-code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: A1B2C3" />
-            </div>
           </div>
-          <p class="cancel-hint">O código aparece na tela de confirmação quando você agenda — guarde ele. Perdeu o código? Chame a barbearia no WhatsApp que ela cancela pra você.</p>
+          <p class="cancel-hint">Use o mesmo telefone que você colocou quando agendou. Vamos mostrar seus próximos agendamentos para você escolher qual cancelar.</p>
           <p class="form-msg" id="cancel-msg" hidden></p>
           <div class="cancel-results" id="cancel-results" aria-live="polite"></div>
-          <button class="btn-danger" id="btn-cancel-submit" type="submit" style="margin-top:16px">Buscar meu agendamento</button>
+          <button class="btn-danger" id="btn-cancel-submit" type="submit" style="margin-top:16px">Buscar meus agendamentos</button>
         </form>
       </section>
 
@@ -3151,7 +3160,7 @@
                   "Não foi possível agendar agora. Confira seu nome e telefone e tente de novo — pode ser que esse telefone já tenha agendamentos demais em aberto. Se continuar, chame a barbearia no WhatsApp.", "error"));
                 return;
               }
-              showSuccess(result, nome, phone);
+              showSuccess(nome, phone);
             }).catch(function () {
               confirmBtn.disabled = false;
               confirmBtn.textContent = "Confirmar agendamento";
@@ -3170,7 +3179,7 @@
           confirmBtn.focus();
         }
 
-        function showSuccess(code, nome, phone) {
+        function showSuccess(nome, phone) {
           var service = state.service, date = state.date, time = state.time;
           var phoneLabel = elTelefone.value.trim() || formatWhatsapp("55" + phone);
 
@@ -3195,41 +3204,6 @@
           var obs = elObs.value.trim();
           if (obs) successRows.push(["Observação", obs]);
           modal.appendChild(modalRows(successRows));
-
-          /* Código em destaque: é ele, junto com o telefone,
-             que permite cancelar depois sem expor outros clientes. */
-          var codeBox = document.createElement("div");
-          codeBox.className = "code-box";
-          var codeLabel = document.createElement("p");
-          codeLabel.className = "code-label";
-          codeLabel.textContent = "Código do agendamento";
-          codeBox.appendChild(codeLabel);
-          var codeValue = document.createElement("p");
-          codeValue.className = "code-value";
-          codeValue.textContent = code;
-          codeBox.appendChild(codeValue);
-          var codeNote = document.createElement("p");
-          codeNote.className = "code-note";
-          codeNote.textContent = "Guarde este código: você precisa dele, junto com seu telefone, para cancelar.";
-          codeBox.appendChild(codeNote);
-          var copyCodeBtn = document.createElement("button");
-          copyCodeBtn.type = "button";
-          copyCodeBtn.className = "btn-ghost";
-          copyCodeBtn.style.width = "100%";
-          copyCodeBtn.style.minHeight = "50px";
-          copyCodeBtn.textContent = "Copiar código";
-          copyCodeBtn.addEventListener("click", function () {
-            function doneCode() { copyCodeBtn.textContent = "Código copiado!"; }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(code).then(doneCode, function () {
-                copyCodeBtn.textContent = "Copie o código acima";
-              });
-            } else {
-              copyCodeBtn.textContent = "Copie o código acima";
-            }
-          });
-          codeBox.appendChild(copyCodeBtn);
-          modal.appendChild(codeBox);
 
           /* Pix do sinal, só se o profissional cadastrou a chave */
           if (schedule && schedule.pix_key) {
@@ -3272,7 +3246,7 @@
 
           var note = document.createElement("p");
           note.className = "success-note";
-          note.textContent = "Precisou cancelar depois? Volte aqui no site, em “Cancelar agendamento”, e coloque seu telefone junto com o código acima.";
+          note.textContent = "Precisou cancelar depois? Volte aqui no site, em “Cancelar agendamento”, e informe só o telefone usado neste agendamento.";
           modal.appendChild(note);
 
           var actions = document.createElement("div");
@@ -3295,11 +3269,12 @@
           fetchTodayQueue();
         }
 
-        /* ---------- Cancelar agendamento (cliente: telefone + código) ---------- */
+        /* ---------- Cancelar agendamento (cliente: só o telefone) ---------- */
         var elCancelForm = document.getElementById("cancel-form");
         var elCancelMsg = document.getElementById("cancel-msg");
         var elCancelResults = document.getElementById("cancel-results");
         var elCancelSubmit = document.getElementById("btn-cancel-submit");
+        var cancelFound = [];      // próximos agendamentos daquele telefone
         function cancelMsg(text, kind) {
           elCancelMsg.textContent = text;
           elCancelMsg.className = "form-msg " + kind;
@@ -3318,7 +3293,7 @@
           return dateLabel(new Date(+parts[0], +parts[1] - 1, +parts[2]));
         }
 
-        function renderCancelResults(list, phone, code) {
+        function renderCancelResults(list, phone) {
           elCancelResults.innerHTML = "";
           list.forEach(function (bk) {
             var card = document.createElement("div");
@@ -3348,8 +3323,7 @@
             meta.className = "r-meta";
             var price = parsePrice(bk.price);
             meta.textContent = cancelDateLabel(bk.booking_date) +
-              (isFinite(price) ? " · " + money(price) : "") +
-              " · Código " + code;
+              (isFinite(price) ? " · " + money(price) : "");
             card.appendChild(meta);
 
             var btn = document.createElement("button");
@@ -3357,14 +3331,14 @@
             btn.className = "booking-cancel";
             btn.textContent = "Cancelar este agendamento";
             btn.addEventListener("click", function () {
-              confirmClientCancel(bk, phone, code);
+              confirmClientCancel(bk, phone);
             });
             card.appendChild(btn);
             elCancelResults.appendChild(card);
           });
         }
 
-        function confirmClientCancel(bk, phone, code) {
+        function confirmClientCancel(bk, phone) {
           var serviceName = String(bk.service_name || "Serviço");
           var dayText = cancelDateLabel(bk.booking_date);
           var timeText = String(bk.booking_time || "").slice(0, 5);
@@ -3392,26 +3366,34 @@
           yesBtn.addEventListener("click", function () {
             yesBtn.disabled = true;
             yesBtn.textContent = "Cancelando…";
-            rpc("cancel_barbearia_booking", { p_code: code, p_phone: phone }).then(function (ok) {
+            rpc("cancel_barbearia_booking_by_phone", { p_id: bk.id, p_phone: phone }).then(function (ok) {
               if (!ok) {
                 yesBtn.disabled = false;
                 yesBtn.textContent = "Sim, cancelar agendamento";
                 msgSlot.innerHTML = "";
                 msgSlot.appendChild(modalMsg(
-                  "Não foi possível cancelar esse agendamento. Ele pode já estar cancelado — feche esta janela, confira o telefone e o código e busque de novo.", "error"));
+                  "Não foi possível cancelar esse agendamento. Ele pode já estar cancelado — feche esta janela, confira o telefone e busque de novo.", "error"));
                 return;
               }
               closeModal();
-              elCancelResults.innerHTML = "";
-              cancelMsg("Agendamento cancelado, horário liberado. A barbearia já recebeu o aviso aqui pelo site/app. Obrigado por avisar!", "ok");
-              var wrap = document.createElement("div");
-              wrap.className = "cancel-success-actions";
-              var againBtn = document.createElement("a");
-              againBtn.className = "btn-gold";
-              againBtn.href = "#agendar";
-              againBtn.textContent = "Agendar outro horário";
-              wrap.appendChild(againBtn);
-              elCancelResults.appendChild(wrap);
+              cancelFound = cancelFound.filter(function (other) {
+                return String(other.id) !== String(bk.id);
+              });
+              if (cancelFound.length) {
+                cancelMsg("Agendamento cancelado, horário liberado. A barbearia já recebeu o aviso aqui pelo site/app. Seus outros agendamentos continuam abaixo.", "ok");
+                renderCancelResults(cancelFound, phone);
+              } else {
+                elCancelResults.innerHTML = "";
+                cancelMsg("Agendamento cancelado, horário liberado. A barbearia já recebeu o aviso aqui pelo site/app. Obrigado por avisar!", "ok");
+                var wrap = document.createElement("div");
+                wrap.className = "cancel-success-actions";
+                var againBtn = document.createElement("a");
+                againBtn.className = "btn-gold";
+                againBtn.href = "#agendar";
+                againBtn.textContent = "Agendar outro horário";
+                wrap.appendChild(againBtn);
+                elCancelResults.appendChild(wrap);
+              }
               if (state.date) fetchBookedSlots();
               fetchTodayQueue();
               document.getElementById("cancelar").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3437,37 +3419,43 @@
         elCancelForm.addEventListener("submit", function (e) {
           e.preventDefault();
           var phone = normalizeClientPhone(document.getElementById("cancel-phone").value);
-          var code = document.getElementById("cancel-code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
           elCancelMsg.hidden = true;
           elCancelResults.innerHTML = "";
+          cancelFound = [];
           if (!validClientPhone(phone)) {
             cancelMsg("Digite o telefone com DDD, do mesmo jeito que usou no agendamento. Ex.: (86) 99999-9999.", "error");
             document.getElementById("cancel-phone").focus();
             return;
           }
-          if (!code) {
-            cancelMsg("Digite também o código do agendamento. Ele apareceu na tela de confirmação quando você agendou.", "error");
-            document.getElementById("cancel-code").focus();
-            return;
-          }
           elCancelSubmit.disabled = true;
           elCancelSubmit.textContent = "Buscando…";
-          rpc("find_barbearia_booking", { p_phone: phone, p_code: code }).then(function (data) {
+          rpc("list_barbearia_bookings_by_phone", { p_phone: phone }).then(function (data) {
             elCancelSubmit.disabled = false;
-            elCancelSubmit.textContent = "Buscar meu agendamento";
+            elCancelSubmit.textContent = "Buscar meus agendamentos";
+            var today = isoDate(new Date());
             var list = Array.isArray(data) ? data.filter(function (bk) {
-              return bk && String(bk.status || "").toLowerCase().indexOf("cancel") === -1;
-            }).slice(0, 1) : [];
+              if (!bk || String(bk.status || "").toLowerCase().indexOf("cancel") !== -1) return false;
+              var day = String(bk.booking_date || "").slice(0, 10);
+              return !day || day >= today;
+            }) : [];
+            list.sort(function (a, b) {
+              var ka = String(a.booking_date) + " " + String(a.booking_time);
+              var kb = String(b.booking_date) + " " + String(b.booking_time);
+              return ka < kb ? -1 : (ka > kb ? 1 : 0);
+            });
+            cancelFound = list;
             if (!list.length) {
-              cancelMsg("Não encontramos esse agendamento. Confira o telefone e o código.", "error");
+              cancelMsg("Não encontramos agendamento futuro com esse telefone. Confira o número usado no agendamento.", "error");
               return;
             }
-            cancelMsg("Encontramos seu agendamento. Confira os dados e toque em cancelar se teve imprevisto.", "ok");
-            renderCancelResults(list, phone, code);
+            cancelMsg(list.length === 1
+              ? "Encontramos seu agendamento. Confira os dados e toque em cancelar se teve imprevisto."
+              : "Encontramos " + list.length + " agendamentos seus. Confira os dados e toque em cancelar no que teve imprevisto.", "ok");
+            renderCancelResults(list, phone);
           }).catch(function () {
             elCancelSubmit.disabled = false;
-            elCancelSubmit.textContent = "Buscar meu agendamento";
-            cancelMsg("Não foi possível buscar seu agendamento agora. Verifique sua internet e tente de novo.", "error");
+            elCancelSubmit.textContent = "Buscar meus agendamentos";
+            cancelMsg("Não foi possível buscar seus agendamentos agora. Verifique sua internet e tente de novo.", "error");
           });
         });
 
@@ -3494,6 +3482,7 @@
         var ownerReviews = null;     // avaliações recebidas; null = ainda não carregou
         var ownerReviewsError = false;
         var ownerReviewsNotice = null; // retorno de aprovar/excluir, junto da lista
+        var ownerTab = "agendamentos"; // aba aberta na área do profissional
 
         function ownerMsg(text, kind) {
           var old = elOwnerBody.querySelector(".owner-msg");
@@ -3563,6 +3552,7 @@
           savedSnapshot = "";
           stashedSlots = {};
           openWeekday = null;
+          ownerTab = "agendamentos";
           closeOwner();
         }
 
@@ -3611,7 +3601,7 @@
           elOwnerBody.innerHTML =
             '<form class="owner-card" id="login-form" novalidate>' +
               "<h3>Entrar como profissional</h3>" +
-              '<p class="desc">Digite a senha do profissional para alterar os dias e horários que o cliente vê.</p>' +
+              '<p class="desc">Digite a senha do profissional para ver os agendamentos dos clientes e cuidar da agenda.</p>' +
               passwordField("login-pass", "Senha do profissional", "current-password", "Sua senha") +
               '<button class="btn-gold" type="submit" id="login-btn">Entrar</button>' +
             "</form>";
@@ -3685,6 +3675,10 @@
           if (el) el.textContent = isDirty()
             ? "Você tem alterações não salvas."
             : "Tudo salvo. O cliente já vê essas informações.";
+          /* Ponto na aba Agenda quando há alteração esperando o Salvar,
+             pra não se perder ao olhar outra aba. */
+          var agendaTab = elOwnerBody.querySelector('[data-owner-tab-button="agenda"]');
+          if (agendaTab) agendaTab.textContent = isDirty() ? "Agenda •" : "Agenda";
         }
         function daySummary(wd) {
           var slots = draft.days[String(wd)];
@@ -3923,22 +3917,26 @@
 
           var intro = document.createElement("div");
           intro.className = "owner-card";
+          intro.dataset.ownerTab = "agenda";
           intro.innerHTML = "<h3>Dias e horários de atendimento</h3>" +
             '<p class="desc">Ligue o dia e marque os horários em que você atende. ' +
             "O cliente só consegue escolher o que estiver marcado aqui. " +
-            "Logo abaixo dos agendamentos ficam as <strong>Finanças</strong>, com quanto você já ganhou. " +
-            "Os <strong>serviços e preços</strong> ficam logo abaixo dos dias, e as <strong>avaliações dos clientes</strong> logo depois, para você aprovar. " +
+            "Nesta aba <strong>Agenda</strong> também ficam a fila de hoje, os serviços e preços, o Pix, as folgas e o WhatsApp de contato. " +
             "Depois de mexer, toque em <strong>Salvar alterações</strong> no fim da página.</p>";
           elOwnerBody.appendChild(intro);
 
           /* Notificações push neste aparelho (ativação do profissional) */
-          elOwnerBody.appendChild(buildPushCard());
+          var pushCard = buildPushCard();
+          pushCard.dataset.ownerTab = "ajustes";
+          elOwnerBody.appendChild(pushCard);
 
           /* Agendamentos recebidos */
           var bookingsCard = document.createElement("div");
           bookingsCard.className = "owner-card";
-          bookingsCard.innerHTML = "<h3>Agendamentos</h3>" +
-            '<p class="desc">Quem agendou pelo site, agrupado por dia. Horário agendado fica bloqueado para outros clientes. Se precisar, cancele aqui e o horário libera na hora.</p>' +
+          bookingsCard.dataset.ownerTab = "agendamentos";
+          bookingsCard.innerHTML = "<h3>Agendamentos dos clientes</h3>" +
+            '<p class="desc">Quem agendou pelo site, agrupado por dia. Horário agendado fica bloqueado para outros clientes. ' +
+            "Você pode <strong>cancelar qualquer agendamento de cliente</strong> aqui: toque em <strong>Cancelar este agendamento</strong>, confirme e o horário libera na hora.</p>" +
             '<div id="owner-bookings"></div>';
           elOwnerBody.appendChild(bookingsCard);
           renderOwnerBookings();
@@ -3948,6 +3946,7 @@
              Só existe aqui dentro, atrás da senha do profissional. */
           var financeCard = document.createElement("div");
           financeCard.className = "owner-card";
+          financeCard.dataset.ownerTab = "financas";
           financeCard.innerHTML = "<h3>Finanças</h3>" +
             '<p class="desc">Quanto você ganhou com os agendamentos confirmados até hoje que ainda estão na lista, ' +
             "somado aos ganhos avulsos que você lançar aqui. Agendamento futuro entra separado em " +
@@ -4026,6 +4025,7 @@
              preservando todos os outros campos. */
           var queueCard = document.createElement("div");
           queueCard.className = "owner-card";
+          queueCard.dataset.ownerTab = "agenda";
           var queueTitle = document.createElement("h3");
           queueTitle.textContent = "Fila de hoje no site";
           queueCard.appendChild(queueTitle);
@@ -4074,6 +4074,7 @@
           /* Serviços e preços */
           var servicesCard = document.createElement("div");
           servicesCard.className = "owner-card";
+          servicesCard.dataset.ownerTab = "agenda";
           servicesCard.innerHTML = "<h3>Serviços e preços</h3>" +
             '<p class="desc">Edite o nome e o valor de cada serviço, adicione um novo ou remova o que não oferece mais. ' +
             "É isso que o cliente vê na página ao agendar. " +
@@ -4102,6 +4103,7 @@
              e exclui spam ou xingamento. Não passa pelo Salvar. */
           var reviewsCard = document.createElement("div");
           reviewsCard.className = "owner-card";
+          reviewsCard.dataset.ownerTab = "avaliacoes";
           reviewsCard.innerHTML = "<h3>Avaliações de clientes</h3>" +
             '<p class="desc">Os clientes avaliam direto na página, no formulário <strong>Avalie seu corte</strong>. ' +
             "A avaliação só aparece no site depois que você tocar em <strong>Aprovar</strong> aqui — " +
@@ -4114,6 +4116,7 @@
           /* Pix do sinal */
           var pixCard = document.createElement("div");
           pixCard.className = "owner-card";
+          pixCard.dataset.ownerTab = "agenda";
           pixCard.innerHTML = "<h3>Sinal via Pix (opcional)</h3>" +
             '<p class="desc">Se preencher a chave Pix, o cliente vê na tela de confirmação a chave e o valor do sinal para garantir o horário. ' +
             "Deixe a chave vazia se não quiser cobrar sinal. Depois de mexer, toque em <strong>Salvar alterações</strong>.</p>" +
@@ -4140,6 +4143,7 @@
           /* Bloquear datas */
           var blockedCard = document.createElement("div");
           blockedCard.className = "owner-card";
+          blockedCard.dataset.ownerTab = "agenda";
           blockedCard.innerHTML = "<h3>Folgas e feriados</h3>" +
             '<p class="desc">Bloqueie uma data específica (folga, feriado, compromisso) e ela some das opções do cliente, mesmo que o dia da semana esteja aberto.</p>' +
             '<div class="blocked-form">' +
@@ -4170,6 +4174,7 @@
           /* WhatsApp */
           var whatsCard = document.createElement("div");
           whatsCard.className = "owner-card";
+          whatsCard.dataset.ownerTab = "agenda";
           whatsCard.innerHTML = "<h3>WhatsApp de contato da barbearia</h3>" +
             '<p class="desc">É o número do botão de WhatsApp no site, para o cliente tirar dúvidas. ' +
             "Os agendamentos e cancelamentos ficam só no site/app — você é avisado pela notificação e vê tudo aqui na sua área. " +
@@ -4188,6 +4193,7 @@
           /* Trocar senha */
           var passCard = document.createElement("form");
           passCard.className = "owner-card";
+          passCard.dataset.ownerTab = "ajustes";
           passCard.id = "change-pass-form";
           passCard.noValidate = true;
           passCard.innerHTML = "<h3>Trocar a senha do profissional</h3>" +
@@ -4227,6 +4233,7 @@
              manifesto do profissional ativo), abre direto nesta área. */
           var installCard = document.createElement("div");
           installCard.className = "owner-card";
+          installCard.dataset.ownerTab = "ajustes";
           installCard.innerHTML = "<h3>App na tela inicial</h3>" +
             '<p class="desc">Instale o atalho do profissional na tela inicial do seu celular: ele abre direto aqui na sua área, com um toque, igual a um app — sem passar pela página dos clientes e sem procurar o link toda vez.</p>';
           if (isStandaloneApp()) {
@@ -4257,6 +4264,7 @@
           /* Sair */
           var actions = document.createElement("div");
           actions.className = "owner-actions";
+          actions.dataset.ownerTab = "ajustes";
           var logoutBtn = document.createElement("button");
           logoutBtn.type = "button";
           logoutBtn.className = "btn-ghost";
@@ -4268,13 +4276,60 @@
           /* Barra de salvar */
           var savebar = document.createElement("div");
           savebar.className = "owner-savebar";
+          savebar.dataset.ownerTab = "agenda";
           savebar.innerHTML = '<span class="dirty" id="owner-dirty"></span>' +
             '<button type="button" class="btn-gold" id="owner-save">Salvar alterações</button>';
           elOwnerBody.appendChild(savebar);
           document.getElementById("owner-save").addEventListener("click", saveSchedule);
+          setupOwnerTabs();
           refreshDirty();
 
           elOwner.scrollTop = scroll;
+        }
+
+        /* Abas da área do profissional. "Agendamentos" abre primeiro:
+           é onde o profissional vê os clientes e cancela quem precisar.
+           As outras abas só mostram/escondem os cartões já montados —
+           nada é recarregado nem perdido ao trocar de aba. */
+        function setupOwnerTabs() {
+          var tabs = [
+            ["agendamentos", "Agendamentos"],
+            ["agenda", "Agenda"],
+            ["financas", "Finanças"],
+            ["avaliacoes", "Avaliações"],
+            ["ajustes", "Ajustes"]
+          ];
+          var nav = document.createElement("div");
+          nav.className = "owner-tabs";
+          nav.setAttribute("role", "tablist");
+          nav.setAttribute("aria-label", "Seções da área do profissional");
+          var buttons = {};
+          tabs.forEach(function (tab) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "owner-tab";
+            btn.dataset.ownerTabButton = tab[0];
+            btn.setAttribute("role", "tab");
+            btn.textContent = tab[1];
+            btn.addEventListener("click", function () {
+              ownerTab = tab[0];
+              applyOwnerTab();
+              elOwner.scrollTop = 0;
+            });
+            buttons[tab[0]] = btn;
+            nav.appendChild(btn);
+          });
+          elOwnerBody.insertBefore(nav, elOwnerBody.firstChild);
+          function applyOwnerTab() {
+            tabs.forEach(function (tab) {
+              buttons[tab[0]].setAttribute("aria-selected", ownerTab === tab[0] ? "true" : "false");
+            });
+            var panels = elOwnerBody.querySelectorAll("[data-owner-tab]");
+            for (var i = 0; i < panels.length; i++) {
+              panels[i].hidden = panels[i].dataset.ownerTab !== ownerTab;
+            }
+          }
+          applyOwnerTab();
         }
 
         function buildWeekdayCard(wd) {
@@ -4285,6 +4340,7 @@
 
           var card = document.createElement("div");
           card.className = "weekday";
+          card.dataset.ownerTab = "agenda";
 
           var top = document.createElement("div");
           top.className = "weekday-top";
@@ -4674,8 +4730,7 @@
             var price = parsePrice(bk.price);
             meta.appendChild(document.createTextNode(
               String(bk.service_name || "Serviço") +
-              (isFinite(price) ? " · " + money(price) : "") +
-              " · Código " + String(bk.code || "—")));
+              (isFinite(price) ? " · " + money(price) : "")));
             meta.appendChild(document.createElement("br"));
             var phoneDigits = normalizeClientPhone(bk.client_phone);
             meta.appendChild(document.createTextNode("Telefone: " + (phoneDigits ? formatWhatsapp("55" + phoneDigits) : "—") + "  "));
