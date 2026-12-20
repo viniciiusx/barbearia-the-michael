@@ -1083,6 +1083,224 @@
         .owner-card { padding: 18px; }
         .slot-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
       }
+
+      /* ---------- Cliques vivos (animações CSS) ----------
+         Só movimento: apertar, selecionar, entrar. Nenhuma
+         funcionalidade muda; tudo com transform/opacity pra
+         rodar leve no celular. Quem desativou animação no
+         aparelho (prefers-reduced-motion) não vê nada disso. */
+      button, a { -webkit-tap-highlight-color: transparent; }
+      button { touch-action: manipulation; }
+
+      /* Botões: apertam ao tocar, sobem com brilho dourado no mouse */
+      .btn-agendar, .btn-install, .btn-confirm-main, .btn-gold,
+      .btn-ghost, .btn-danger, .btn-cancel-open, .btn-review-approve,
+      .btn-review-delete, .owner-close, .hero-meta > button,
+      .route-option, .finance-chip, .svc-add, .svc-remove,
+      .booking-cancel, .btn-clear-old, .finance-entry .e-delete,
+      .weekday-expand, .info-card .link, .float-whats {
+        transition: transform .18s cubic-bezier(.34, 1.4, .64, 1),
+          filter .18s ease, box-shadow .18s ease,
+          border-color .18s ease, background-color .18s ease, color .18s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .btn-agendar:hover, .btn-install:hover, .btn-confirm-main:hover,
+        .btn-gold:hover:not(:disabled), .btn-danger:hover:not(:disabled),
+        .btn-review-approve:hover:not(:disabled), .route-option:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 14px 32px rgba(224, 170, 62, .34);
+        }
+        .btn-ghost:hover:not(:disabled), .btn-review-delete:hover:not(:disabled),
+        .owner-close:hover, .hero-meta > button:hover, .finance-chip:hover,
+        .svc-add:hover, .svc-remove:hover, .booking-cancel:hover,
+        .btn-clear-old:hover:not(:disabled), .finance-entry .e-delete:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(224, 170, 62, .16);
+        }
+        .float-whats:hover { transform: translateY(-2px); }
+        .service:hover, .day:hover:not(:disabled),
+        .time:hover:not(:disabled), .slot:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 24px rgba(0, 0, 0, .35), 0 0 0 1px rgba(224, 170, 62, .35);
+        }
+        .star-btn:hover { transform: scale(1.14); }
+      }
+      .btn-agendar:active, .btn-install:active, .btn-confirm-main:active,
+      .btn-gold:active:not(:disabled), .btn-ghost:active:not(:disabled),
+      .btn-danger:active:not(:disabled), .btn-cancel-open:active,
+      .btn-review-approve:active:not(:disabled),
+      .btn-review-delete:active:not(:disabled), .owner-close:active,
+      .hero-meta > button:active, .route-option:active,
+      .finance-chip:active, .svc-add:active, .svc-remove:active,
+      .booking-cancel:active, .btn-clear-old:active:not(:disabled),
+      .finance-entry .e-delete:active, .weekday-expand:active {
+        transform: scale(.96);
+        transition-duration: .07s;
+      }
+      .float-whats:active { transform: scale(.93); transition-duration: .07s; }
+      .carousel-btn { transition: transform .15s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+      .carousel-btn:active:not(:disabled) { transform: translateY(-50%) scale(.9); }
+      .carousel-dot:active { transform: scale(1.25); }
+      .switch { transition: transform .15s ease, background-color .2s ease, border-color .2s ease; }
+      .switch:active { transform: scale(.94); }
+      .switch::after { transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease; }
+
+      /* Selecionáveis: cor/borda deslizam pro dourado e o escolhido dá um pulinho */
+      .service, .day, .time, .slot {
+        position: relative;
+        transition: transform .18s cubic-bezier(.34, 1.4, .64, 1),
+          border-color .22s ease, background-color .22s ease,
+          color .22s ease, box-shadow .22s ease;
+      }
+      .service:active, .day:active:not(:disabled),
+      .time:active:not(:disabled), .slot:active { transform: scale(.97); transition-duration: .07s; }
+      .day .wd, .day .mo { transition: color .22s ease; }
+      .service[aria-pressed="true"], .day[aria-pressed="true"] {
+        box-shadow: 0 0 0 1px var(--gold), 0 10px 26px rgba(224, 170, 62, .18);
+      }
+      .time[aria-pressed="true"], .slot[aria-pressed="true"] {
+        box-shadow: 0 8px 22px rgba(224, 170, 62, .35);
+      }
+      .service .check { transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease; }
+      .service.just-picked, .day.just-picked, .time.just-picked, .slot.just-picked {
+        z-index: 1; animation: pick-pop .38s cubic-bezier(.34, 1.56, .64, 1);
+      }
+      .service.just-picked .check { animation: check-pop .38s cubic-bezier(.34, 1.56, .64, 1) .04s both; }
+      @keyframes pick-pop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.06); }
+        72% { transform: scale(.99); }
+        100% { transform: scale(1); }
+      }
+      @keyframes check-pop {
+        0% { transform: scale(.4); }
+        60% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+      }
+
+      /* Estrelas: acendem em sequência, da primeira até a nota tocada */
+      .star-btn { transition: color .18s ease, transform .18s cubic-bezier(.34, 1.56, .64, 1), text-shadow .18s ease; }
+      .star-btn.lit { text-shadow: 0 0 18px rgba(224, 170, 62, .55); }
+      .star-picker.just-picked .star-btn.lit { animation: star-pop .42s cubic-bezier(.34, 1.56, .64, 1) both; }
+      .star-picker.just-picked .star-btn.lit:nth-child(2) { animation-delay: .06s; }
+      .star-picker.just-picked .star-btn.lit:nth-child(3) { animation-delay: .12s; }
+      .star-picker.just-picked .star-btn.lit:nth-child(4) { animation-delay: .18s; }
+      .star-picker.just-picked .star-btn.lit:nth-child(5) { animation-delay: .24s; }
+      @keyframes star-pop {
+        0% { transform: scale(.55) rotate(-10deg); }
+        55% { transform: scale(1.28) rotate(4deg); }
+        100% { transform: scale(1) rotate(0); }
+      }
+
+      /* Entradas suaves: desliza de baixo com fade */
+      @keyframes rise-in {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes card-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: var(--card-opacity, 1); transform: translateY(0); }
+      }
+      #step-data.just-revealed { animation: data-reveal .5s cubic-bezier(.22, .9, .3, 1) both; }
+      #step-data.just-revealed .chosen-summary { animation: rise-in .42s ease .05s both; }
+      #step-data.just-revealed .fields { animation: rise-in .42s ease .12s both; }
+      .cancel-form:not([hidden]) { animation: rise-in .42s cubic-bezier(.22, .9, .3, 1) both; }
+      .cancel-result { animation: card-in .45s ease both; }
+      .cancel-result:nth-child(2) { animation-delay: .07s; }
+      .cancel-result:nth-child(3) { animation-delay: .14s; }
+      .form-msg:not([hidden]), .owner-msg { animation: rise-in .35s ease both; }
+      .owner:not([hidden]) { animation: owner-in .35s ease both; }
+      @keyframes owner-in { from { opacity: 0; } to { opacity: 1; } }
+
+      /* Fila de hoje e avaliações: cards entram escalonados (só na 1ª carga) */
+      .queue-list li { --card-opacity: 1; }
+      .queue-list li.past { --card-opacity: .45; }
+      .queue-list.queue-enter li, .reviews-grid.reviews-enter .review {
+        animation: card-in .5s cubic-bezier(.22, .9, .3, 1) both;
+      }
+      .queue-list.queue-enter li:nth-child(2), .reviews-grid.reviews-enter .review:nth-child(2) { animation-delay: .06s; }
+      .queue-list.queue-enter li:nth-child(3), .reviews-grid.reviews-enter .review:nth-child(3) { animation-delay: .12s; }
+      .queue-list.queue-enter li:nth-child(4), .reviews-grid.reviews-enter .review:nth-child(4) { animation-delay: .18s; }
+      .queue-list.queue-enter li:nth-child(5), .reviews-grid.reviews-enter .review:nth-child(5) { animation-delay: .24s; }
+      .queue-list.queue-enter li:nth-child(6), .reviews-grid.reviews-enter .review:nth-child(6) { animation-delay: .3s; }
+      .queue-list.queue-enter li:nth-child(n+7), .reviews-grid.reviews-enter .review:nth-child(n+7) { animation-delay: .36s; }
+
+      /* Modal (resumo, sucesso, cancelamento): fundo escurece e a folha sobe */
+      .modal-backdrop:not([hidden]) { animation: backdrop-in .3s ease both; }
+      @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+      .modal.modal-enter { animation: modal-in .45s cubic-bezier(.22, .9, .3, 1) both; }
+      @keyframes modal-in {
+        from { opacity: 0; transform: translateY(34px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .modal > * { animation: rise-in .42s ease both; }
+      .modal > *:nth-child(2) { animation-delay: .05s; }
+      .modal > *:nth-child(3) { animation-delay: .1s; }
+      .modal > *:nth-child(4) { animation-delay: .15s; }
+      .modal > *:nth-child(n+5) { animation-delay: .2s; }
+      .modal .code-box { animation-delay: .24s; }
+
+      /* Selo de sucesso: círculo e check se desenham em dourado */
+      .success-seal {
+        position: relative; width: 76px; height: 76px;
+        margin: 2px auto 16px;
+        animation: seal-pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+      }
+      .success-seal::after {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        border: 2px solid rgba(224, 170, 62, .65);
+        animation: seal-ring .9s ease-out .35s both;
+      }
+      .success-seal svg { display: block; width: 100%; height: 100%; }
+      .success-seal .seal-circle, .success-seal .seal-check {
+        fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round;
+        stroke-dasharray: var(--dash); stroke-dashoffset: 0;
+        animation: seal-draw .6s ease both;
+      }
+      .success-seal .seal-circle { --dash: 164; stroke-width: 3.5; fill: rgba(224, 170, 62, .12); }
+      .success-seal .seal-check { --dash: 42; stroke-width: 5; animation-delay: .38s; animation-duration: .38s; }
+      @keyframes seal-pop {
+        0% { transform: scale(.6); opacity: 0; }
+        60% { transform: scale(1.08); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes seal-draw { from { stroke-dashoffset: var(--dash); } }
+      @keyframes seal-ring {
+        from { transform: scale(1); opacity: .8; }
+        to { transform: scale(1.45); opacity: 0; }
+      }
+
+      /* Campos: foco acende um anel dourado suave */
+      .field input, .field textarea, .svc-row input,
+      .blocked-form input[type="date"] {
+        transition: border-color .2s ease, box-shadow .2s ease;
+      }
+      .field input:focus, .field textarea:focus, .svc-row input:focus,
+      .blocked-form input[type="date"]:focus {
+        box-shadow: 0 0 0 3px rgba(224, 170, 62, .2);
+      }
+
+      /* Sem animação para quem desativou no aparelho */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .btn-agendar:active, .btn-install:active, .btn-confirm-main:active,
+        .btn-gold:active, .btn-ghost:active, .btn-danger:active,
+        .btn-cancel-open:active, .btn-review-approve:active,
+        .btn-review-delete:active, .owner-close:active,
+        .hero-meta > button:active, .route-option:active,
+        .finance-chip:active, .svc-add:active, .svc-remove:active,
+        .booking-cancel:active, .btn-clear-old:active,
+        .finance-entry .e-delete:active, .weekday-expand:active,
+        .float-whats:active, .float-whats:hover,
+        .service:active, .day:active, .time:active, .slot:active,
+        .service:hover, .day:hover, .time:hover, .slot:hover,
+        .star-btn:hover, .switch:active, .carousel-dot:active {
+          transform: none !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1624,6 +1842,7 @@
         var queueItems = null;       // fila de hoje; null = ainda não carregou
         var queueError = false;
         var queueRequest = 0;        // ignora resposta antiga da fila
+        var queueHasAnimated = false; // entrada escalonada só na 1ª carga
 
         var elServices = document.getElementById("services");
         var elDays = document.getElementById("days");
@@ -1643,6 +1862,20 @@
         var elQueueLoading = document.getElementById("queue-loading");
         var elQueueList = document.getElementById("queue-list");
         var elQueueEmpty = document.getElementById("queue-empty");
+
+        /* Pulinho CSS ao selecionar serviço/dia/horário e nas estrelas.
+           Só movimento: remove e recoloca a classe pra animação
+           recomeçar a cada toque, e tira a classe quando ela acaba. */
+        function popPick(el, ms) {
+          if (!el) return;
+          el.classList.remove("just-picked");
+          void el.offsetWidth;
+          el.classList.add("just-picked");
+          if (el._popTimer) clearTimeout(el._popTimer);
+          el._popTimer = setTimeout(function () {
+            el.classList.remove("just-picked");
+          }, ms || 450);
+        }
 
         function money(v) {
           return "R$ " + Number(v).toLocaleString("pt-BR", {
@@ -1831,6 +2064,7 @@
               for (var j = 0; j < all.length; j++) {
                 all[j].setAttribute("aria-pressed", all[j] === btn ? "true" : "false");
               }
+              popPick(btn);
               clearMissing("step-service");
               updateSummary();
             });
@@ -1871,6 +2105,7 @@
                 var all = elDays.querySelectorAll(".day");
                 for (var j = 0; j < all.length; j++) all[j].setAttribute("aria-pressed", "false");
                 btn.setAttribute("aria-pressed", "true");
+                popPick(btn);
                 clearMissing("step-day");
                 buildTimes();
                 updateSummary();
@@ -1946,6 +2181,7 @@
               var all = elTimes.querySelectorAll(".time");
               for (var j = 0; j < all.length; j++) all[j].setAttribute("aria-pressed", "false");
               btn.setAttribute("aria-pressed", "true");
+              popPick(btn);
               clearMissing("step-time");
               updateSummary();
               revealDataStep();
@@ -1994,6 +2230,7 @@
         var publicReviews = null;        // aprovadas vindas do servidor
         var publicReviewsLoaded = false; // já tentou buscar (deu certo ou não)
         var reviewStarsSelected = 0;     // nota tocada no formulário
+        var reviewsHasAnimated = false;  // entrada escalonada só na 1ª carga
 
         function starsText(n) {
           return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
@@ -2066,6 +2303,9 @@
           summary.appendChild(avgCount);
           summary.hidden = false;
 
+          var animateReviews = !reviewsHasAnimated;
+          reviewsHasAnimated = true;
+          grid.classList.toggle("reviews-enter", animateReviews);
           list.forEach(function (rev) {
             var card = document.createElement("article");
             card.className = "review";
@@ -2143,6 +2383,7 @@
             reviewStarsSelected = n;
             elReviewStars.classList.remove("invalid");
             paintReviewStars(n);
+            popPick(elReviewStars, 850);
           });
           btn.addEventListener("mouseenter", function () { paintReviewStars(n); });
           btn.addEventListener("focus", function () { paintReviewStars(n); });
@@ -2241,6 +2482,9 @@
           elQueueCount.textContent = queueItems.length
             ? queueItems.length + (queueItems.length === 1 ? " agendamento" : " agendamentos")
             : "";
+          var animateQueue = queueItems.length > 0 && !queueHasAnimated;
+          if (animateQueue) queueHasAnimated = true;
+          elQueueList.classList.toggle("queue-enter", animateQueue);
           var now = new Date();
           var nowMins = now.getHours() * 60 + now.getMinutes();
           var nextMarked = false;
@@ -2429,7 +2673,10 @@
 
         function openModal() {
           elModal.innerHTML = "";
+          elModal.classList.remove("modal-enter");
           elModalBackdrop.hidden = false;
+          void elModal.offsetWidth;
+          elModal.classList.add("modal-enter");
           document.body.classList.add("owner-open");
           return elModal;
         }
@@ -2840,6 +3087,13 @@
           var phoneLabel = elTelefone.value.trim() || formatWhatsapp("55" + phone);
 
           var modal = openModal();
+          var seal = document.createElement("div");
+          seal.className = "success-seal";
+          seal.setAttribute("aria-hidden", "true");
+          seal.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+            '<circle class="seal-circle" cx="32" cy="32" r="26"/>' +
+            '<path class="seal-check" d="M20 33.5 28.5 42 45 24"/></svg>';
+          modal.appendChild(seal);
           modal.appendChild(modalTitle("Agendamento confirmado!"));
           modal.appendChild(modalDesc("Seu horário está reservado e a barbearia já recebeu o aviso do seu agendamento. É só chegar no dia e horário marcados."));
           var successRows = [
@@ -4020,6 +4274,7 @@
                 if (idx === -1) { arr.push(slot); arr.sort(); }
                 else arr.splice(idx, 1);
                 chip.setAttribute("aria-pressed", idx === -1 ? "true" : "false");
+                if (idx === -1) popPick(chip);
                 confirmAllClosed = false;
                 var s = document.getElementById("summary-" + key);
                 if (s) s.textContent = daySummary(wd);
