@@ -680,11 +680,51 @@
       .carousel-dot[aria-current="true"]::after { width: 24px; background: var(--gold); }
       .gallery figure.has-carousel figcaption { padding-top: 6px; }
       .reviews { margin-top: 56px; }
+      .reviews-summary {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+        margin-top: 16px; font-weight: 700;
+      }
+      .reviews-summary .avg-stars { color: var(--gold); font-size: 22px; letter-spacing: 3px; line-height: 1; }
+      .reviews-summary .avg-value { font-family: "Bebas Neue", "Archivo", sans-serif; font-size: 34px; line-height: 1; color: var(--gold); }
+      .reviews-summary .avg-count { color: var(--ink-2); font-weight: 600; }
       .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 18px; }
+      .reviews-grid:empty { margin-top: 0; }
       .review { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
       .review .stars { color: var(--gold); font-size: 19px; letter-spacing: 3px; }
-      .review p { margin: 10px 0 14px; }
-      .review .who { color: var(--ink-2); font-weight: 700; font-size: 14px; }
+      .review p { margin: 10px 0 14px; overflow-wrap: anywhere; }
+      .review .who { color: var(--ink-2); font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+      .review .when { color: var(--ink-2); font-size: 13px; font-weight: 500; }
+      .reviews-empty {
+        color: var(--ink-2); margin: 18px 0 0; padding: 18px;
+        border: 1px dashed var(--line); border-radius: var(--radius);
+      }
+      /* Formulário do cliente: "Avalie seu corte" */
+      .review-form {
+        margin-top: 18px; background: var(--card);
+        border: 1px solid var(--gold); border-radius: var(--radius); padding: 24px;
+      }
+      .review-form h3 {
+        font-family: "Bebas Neue", "Archivo", sans-serif; font-weight: 400;
+        font-size: 32px; line-height: 1; margin: 0; text-transform: uppercase;
+      }
+      .review-form .desc { color: var(--ink-2); margin: 8px 0 18px; max-width: 44em; }
+      .review-form .field input.invalid, .review-form .field textarea.invalid { border-color: var(--error); }
+      .star-picker { display: flex; gap: 4px; margin: 2px 0 4px; }
+      .star-picker.invalid { outline: 2px solid var(--error); outline-offset: 4px; border-radius: 10px; }
+      .star-btn {
+        background: none; border: none; padding: 4px;
+        min-width: 48px; min-height: 48px;
+        font-size: 38px; line-height: 1; color: #5a4a33;
+        transition: color .12s ease, transform .12s ease;
+      }
+      .star-btn.lit { color: var(--gold); }
+      .star-btn:active { transform: scale(1.15); }
+      .star-hint { color: var(--ink-2); font-size: 14px; font-weight: 600; margin: 0 0 16px; min-height: 21px; }
+      .review-form .form-msg { margin: 0 0 16px; }
+      @media (max-width: 640px) {
+        .review-form { padding: 20px; }
+        .star-btn { font-size: 34px; min-width: 44px; }
+      }
       .cancel-card { margin-top: 44px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
       .cancel-card h2 { font-family: "Bebas Neue", "Archivo", sans-serif; font-weight: 400; font-size: 34px; line-height: 1; margin: 0; text-transform: uppercase; }
       .cancel-card > p { color: var(--ink-2); margin: 10px 0 18px; max-width: 44em; }
@@ -894,11 +934,36 @@
         .finance-entry .e-main { flex-basis: calc(100% - 110px); }
         .finance-entry .e-delete { margin-left: auto; }
       }
-      .review-row { border-top: 1px solid var(--line); padding: 16px 0; }
-      .review-row .fields { margin-bottom: 10px; }
-      .review-row select { width: 100%; background: var(--bg-2); color: var(--ink); border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; min-height: 54px; font-size: 16px; }
-      .review-row input, .review-row textarea { background: var(--bg-2); }
-      .review-row input.invalid, .review-row textarea.invalid { border-color: var(--error); }
+      /* Dono: moderação das avaliações enviadas pelos clientes */
+      .owner-review { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; background: var(--bg-2); }
+      .owner-review.pending { border-color: var(--gold); background: var(--card-2); box-shadow: 0 0 0 1px var(--gold); }
+      .owner-review-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+      .owner-review .stars { color: var(--gold); font-size: 18px; letter-spacing: 2px; }
+      .owner-review .who { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+      .review-badge { margin-left: auto; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ok); color: var(--ok); }
+      .owner-review.pending .review-badge { border-color: var(--gold); color: var(--gold-2); }
+      .owner-review .text { margin: 10px 0 0; overflow-wrap: anywhere; }
+      .owner-review .when { color: var(--ink-2); font-size: 13px; font-weight: 600; margin: 8px 0 0; }
+      .owner-review-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .btn-review-approve {
+        background: var(--gold-grad); color: var(--gold-ink);
+        border: none; border-radius: 999px;
+        font-weight: 800; font-size: 15px;
+        padding: 12px 24px; min-height: 50px;
+        transition: filter .15s ease, transform .15s ease;
+      }
+      .btn-review-approve:hover { filter: brightness(1.07); }
+      .btn-review-approve:active { transform: scale(.98); }
+      .btn-review-approve:disabled, .btn-review-delete:disabled { opacity: .55; cursor: wait; }
+      .btn-review-delete {
+        background: transparent; color: var(--error);
+        border: 2px solid var(--line); border-radius: 999px;
+        font-weight: 700; font-size: 14px;
+        padding: 10px 18px; min-height: 50px;
+      }
+      .btn-review-delete:hover { border-color: var(--error); }
+      .owner-reviews-count { color: var(--ink-2); font-weight: 600; margin: 14px 0 0; }
+      .owner-reviews-count strong { color: var(--gold-2); }
 
       @media (max-width: 640px) {
         .gallery-grid { grid-template-columns: 1fr; gap: 16px; }
@@ -1151,12 +1216,44 @@
         </div>
       </section>
 
-      <!-- Avaliações (só aparecem se o dono cadastrar) -->
-      <section class="reviews" id="reviews" aria-label="Avaliações de clientes" hidden>
+      <!-- Avaliações: quem dá a nota é o cliente, aqui na página.
+           A avaliação só aparece depois que a barbearia aprova. -->
+      <section class="reviews" id="reviews" aria-label="Avaliações de clientes">
         <div class="booking-head">
           <h2>Quem já sentou na cadeira</h2>
+          <p>Nota de quem já cortou aqui — e, se você já cortou, conta pra gente como foi.</p>
         </div>
+        <div class="reviews-summary" id="reviews-summary" hidden></div>
         <div class="reviews-grid" id="reviews-grid"></div>
+        <p class="reviews-empty" id="reviews-empty" hidden></p>
+
+        <form class="review-form" id="review-form" novalidate>
+          <h3>Avalie seu corte</h3>
+          <p class="desc">Cortou com a gente? Dá sua nota e conta como ficou. Sua avaliação aparece aqui na página depois que a barbearia aprovar.</p>
+          <div class="fields">
+            <div class="field full">
+              <label for="review-name">Seu nome</label>
+              <input id="review-name" type="text" autocomplete="name" maxlength="60" placeholder="Ex.: Carlos Silva" />
+            </div>
+            <div class="field full">
+              <label id="review-stars-label">Sua nota</label>
+              <div class="star-picker" id="review-stars" role="group" aria-labelledby="review-stars-label">
+                <button type="button" class="star-btn" data-stars="1" aria-pressed="false" aria-label="1 estrela">★</button>
+                <button type="button" class="star-btn" data-stars="2" aria-pressed="false" aria-label="2 estrelas">★</button>
+                <button type="button" class="star-btn" data-stars="3" aria-pressed="false" aria-label="3 estrelas">★</button>
+                <button type="button" class="star-btn" data-stars="4" aria-pressed="false" aria-label="4 estrelas">★</button>
+                <button type="button" class="star-btn" data-stars="5" aria-pressed="false" aria-label="5 estrelas">★</button>
+              </div>
+              <p class="star-hint" id="review-stars-hint">Toque nas estrelas para dar sua nota.</p>
+            </div>
+            <div class="field full">
+              <label for="review-text">Seu comentário</label>
+              <textarea id="review-text" rows="3" maxlength="280" placeholder="Ex.: Melhor degradê da região, sempre saio satisfeito."></textarea>
+            </div>
+          </div>
+          <p class="form-msg" id="review-msg" hidden></p>
+          <button class="btn-gold" id="review-submit" type="submit">Enviar avaliação</button>
+        </form>
       </section>
 
       <!-- Informações -->
@@ -1789,31 +1886,224 @@
           });
         }
 
+        /* ---------- Avaliações dos clientes ----------
+           Quem avalia é o cliente, no formulário da página. A nota
+           vai para o servidor como pendente e só aparece aqui depois
+           que o dono aprova na área #dono (proteção contra spam e
+           xingamento). Nome e comentário são texto de cliente: entram
+           sempre com textContent, nunca como HTML. */
+        var publicReviews = null;        // aprovadas vindas do servidor
+        var publicReviewsLoaded = false; // já tentou buscar (deu certo ou não)
+        var reviewStarsSelected = 0;     // nota tocada no formulário
+
+        function starsText(n) {
+          return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
+        }
+        function reviewDateLabel(value) {
+          var d = new Date(value);
+          if (isNaN(d.getTime())) return "";
+          return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+        }
+        /* Aceita o formato do servidor [{name, stars, text, created_at}]
+           e descarta qualquer item sem nome, nota ou comentário. */
+        function normalizePublicReviews(raw) {
+          if (!Array.isArray(raw)) return null;
+          var clean = [];
+          raw.forEach(function (item) {
+            if (!item || typeof item !== "object") return;
+            var name = String(item.name == null ? "" : item.name).trim();
+            var text = String(item.text == null ? "" : item.text).trim();
+            var stars = Math.round(Number(item.stars));
+            if (!name || !text || !isFinite(stars)) return;
+            clean.push({
+              name: name,
+              text: text,
+              stars: Math.min(5, Math.max(1, stars)),
+              created_at: item.created_at || null
+            });
+          });
+          return clean;
+        }
+
         function renderReviews() {
-          var section = document.getElementById("reviews");
+          var summary = document.getElementById("reviews-summary");
           var grid = document.getElementById("reviews-grid");
-          var list = (schedule && schedule.reviews) ? schedule.reviews : [];
+          var empty = document.getElementById("reviews-empty");
+          /* Aprovadas do servidor mandam; se a busca falhar ou ainda
+             não houver nenhuma aprovada, valem as avaliações antigas
+             guardadas na agenda (schedule.reviews) como reserva. */
+          var list = (publicReviews && publicReviews.length)
+            ? publicReviews
+            : ((schedule && schedule.reviews) ? schedule.reviews : []);
           grid.innerHTML = "";
-          if (!list.length) { section.hidden = true; return; }
+          summary.innerHTML = "";
+          if (!list.length) {
+            summary.hidden = true;
+            empty.hidden = false;
+            empty.textContent = publicReviewsLoaded
+              ? "Ainda não tem avaliação por aqui. Já cortou com a gente? Seja o primeiro a avaliar no formulário aqui embaixo."
+              : "Carregando as avaliações…";
+            return;
+          }
+          empty.hidden = true;
+          var total = 0;
+          list.forEach(function (rev) { total += rev.stars; });
+          var avg = total / list.length;
+          var avgStars = document.createElement("span");
+          avgStars.className = "avg-stars";
+          avgStars.setAttribute("aria-hidden", "true");
+          avgStars.textContent = starsText(Math.round(avg));
+          var avgValue = document.createElement("span");
+          avgValue.className = "avg-value";
+          avgValue.textContent = avg.toLocaleString("pt-BR", {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+          });
+          var avgCount = document.createElement("span");
+          avgCount.className = "avg-count";
+          avgCount.textContent = "de 5 · " + list.length +
+            (list.length === 1 ? " avaliação de cliente" : " avaliações de clientes");
+          summary.appendChild(avgStars);
+          summary.appendChild(avgValue);
+          summary.appendChild(avgCount);
+          summary.hidden = false;
+
           list.forEach(function (rev) {
             var card = document.createElement("article");
             card.className = "review";
             var stars = document.createElement("div");
             stars.className = "stars";
             stars.setAttribute("aria-label", rev.stars + " de 5 estrelas");
-            stars.textContent = "★★★★★".slice(0, rev.stars) + "☆☆☆☆☆".slice(0, 5 - rev.stars);
+            stars.textContent = starsText(rev.stars);
             var text = document.createElement("p");
             text.textContent = "“" + rev.text + "”";
             var who = document.createElement("div");
             who.className = "who";
             who.textContent = rev.name;
+            var when = reviewDateLabel(rev.created_at);
+            if (when) {
+              var whenSpan = document.createElement("span");
+              whenSpan.className = "when";
+              whenSpan.textContent = " · " + when;
+              who.appendChild(whenSpan);
+            }
             card.appendChild(stars);
             card.appendChild(text);
             card.appendChild(who);
             grid.appendChild(card);
           });
-          section.hidden = false;
         }
+
+        function loadPublicReviews() {
+          return rpc("get_barbearia_reviews", {}).then(function (data) {
+            publicReviews = normalizePublicReviews(data);
+            publicReviewsLoaded = true;
+            renderReviews();
+          }).catch(function () {
+            /* Sem resposta do servidor, fica a reserva da agenda. */
+            publicReviewsLoaded = true;
+            renderReviews();
+          });
+        }
+
+        /* Formulário "Avalie seu corte" */
+        var elReviewForm = document.getElementById("review-form");
+        var elReviewName = document.getElementById("review-name");
+        var elReviewText = document.getElementById("review-text");
+        var elReviewStars = document.getElementById("review-stars");
+        var elReviewHint = document.getElementById("review-stars-hint");
+        var elReviewMsg = document.getElementById("review-msg");
+        var elReviewSubmit = document.getElementById("review-submit");
+        var STAR_HINTS = [
+          "Toque nas estrelas para dar sua nota.",
+          "1 estrela — não gostei",
+          "2 estrelas — podia ser melhor",
+          "3 estrelas — foi ok",
+          "4 estrelas — gostei bastante",
+          "5 estrelas — corte perfeito!"
+        ];
+
+        function paintReviewStars(upTo) {
+          var btns = elReviewStars.querySelectorAll(".star-btn");
+          for (var i = 0; i < btns.length; i++) {
+            var n = Number(btns[i].getAttribute("data-stars"));
+            btns[i].classList.toggle("lit", n <= upTo);
+            btns[i].setAttribute("aria-pressed", n === reviewStarsSelected ? "true" : "false");
+          }
+          elReviewHint.textContent = STAR_HINTS[upTo] || STAR_HINTS[0];
+        }
+        function reviewMsg(text, kind) {
+          elReviewMsg.hidden = !text;
+          elReviewMsg.className = "form-msg" + (kind ? " " + kind : "");
+          elReviewMsg.setAttribute("role", kind === "error" ? "alert" : "status");
+          elReviewMsg.textContent = text || "";
+        }
+
+        elReviewStars.querySelectorAll(".star-btn").forEach(function (btn) {
+          var n = Number(btn.getAttribute("data-stars"));
+          btn.addEventListener("click", function () {
+            reviewStarsSelected = n;
+            elReviewStars.classList.remove("invalid");
+            paintReviewStars(n);
+          });
+          btn.addEventListener("mouseenter", function () { paintReviewStars(n); });
+          btn.addEventListener("focus", function () { paintReviewStars(n); });
+        });
+        elReviewStars.addEventListener("mouseleave", function () {
+          paintReviewStars(reviewStarsSelected);
+        });
+        elReviewName.addEventListener("input", function () {
+          elReviewName.classList.remove("invalid");
+        });
+        elReviewText.addEventListener("input", function () {
+          elReviewText.classList.remove("invalid");
+        });
+
+        elReviewForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = elReviewName.value.trim();
+          var text = elReviewText.value.trim();
+          if (!name) {
+            elReviewName.classList.add("invalid");
+            reviewMsg("Informe seu nome para enviar a avaliação.", "error");
+            elReviewName.focus();
+            return;
+          }
+          if (!reviewStarsSelected) {
+            elReviewStars.classList.add("invalid");
+            reviewMsg("Toque nas estrelas para dar sua nota de 1 a 5.", "error");
+            elReviewStars.querySelector(".star-btn").focus();
+            return;
+          }
+          if (!text) {
+            elReviewText.classList.add("invalid");
+            reviewMsg("Escreva um comentário contando como foi o corte.", "error");
+            elReviewText.focus();
+            return;
+          }
+          elReviewSubmit.disabled = true;
+          elReviewSubmit.textContent = "Enviando…";
+          reviewMsg("", "");
+          rpc("submit_barbearia_review", {
+            p_name: name,
+            p_stars: reviewStarsSelected,
+            p_text: text
+          }).then(function (result) {
+            elReviewSubmit.disabled = false;
+            elReviewSubmit.textContent = "Enviar avaliação";
+            if (result === false) {
+              reviewMsg("Não foi possível enviar sua avaliação agora. Confira os dados e tente de novo.", "error");
+              return;
+            }
+            elReviewForm.reset();
+            reviewStarsSelected = 0;
+            paintReviewStars(0);
+            reviewMsg("Obrigado! Sua avaliação foi enviada e aparece aqui depois que a barbearia aprovar.", "ok");
+          }).catch(function () {
+            elReviewSubmit.disabled = false;
+            elReviewSubmit.textContent = "Enviar avaliação";
+            reviewMsg("Não foi possível enviar sua avaliação agora. Verifique sua internet e tente de novo.", "error");
+          });
+        });
 
         function updateFloatWhats() {
           var dest = (schedule && schedule.whatsapp) ? schedule.whatsapp : FALLBACK_WHATSAPP;
@@ -2596,6 +2886,9 @@
         var ownerFinanceError = false;
         var ownerFinanceNotice = null; // retorno de adicionar/excluir, junto do formulário
         var financeFormDraft = { description: "", amount: "", date: "" };
+        var ownerReviews = null;     // avaliações recebidas; null = ainda não carregou
+        var ownerReviewsError = false;
+        var ownerReviewsNotice = null; // retorno de aprovar/excluir, junto da lista
 
         function ownerMsg(text, kind) {
           var old = elOwnerBody.querySelector(".owner-msg");
@@ -2651,6 +2944,9 @@
           ownerFinanceError = false;
           ownerFinanceNotice = null;
           financeFormDraft = { description: "", amount: "", date: "" };
+          ownerReviews = null;
+          ownerReviewsError = false;
+          ownerReviewsNotice = null;
           draft = null;
           savedSnapshot = "";
           stashedSlots = {};
@@ -2792,7 +3088,7 @@
             '<p class="desc">Ligue o dia e marque os horários em que você atende. ' +
             "O cliente só consegue escolher o que estiver marcado aqui. " +
             "Logo abaixo dos agendamentos ficam as <strong>Finanças</strong>, com quanto você já ganhou. " +
-            "Os <strong>serviços e preços</strong> ficam logo abaixo dos dias. " +
+            "Os <strong>serviços e preços</strong> ficam logo abaixo dos dias, e as <strong>avaliações dos clientes</strong> logo depois, para você aprovar. " +
             "Depois de mexer, toque em <strong>Salvar alterações</strong> no fim da página.</p>";
           elOwnerBody.appendChild(intro);
 
@@ -2913,30 +3209,19 @@
             }
           });
 
-          /* Avaliações de clientes */
+          /* Avaliações: quem avalia é o cliente, na página pública.
+             Aqui o dono só modera — aprova o que vai aparecer no site
+             e exclui spam ou xingamento. Não passa pelo Salvar. */
           var reviewsCard = document.createElement("div");
           reviewsCard.className = "owner-card";
           reviewsCard.innerHTML = "<h3>Avaliações de clientes</h3>" +
-            '<p class="desc">Depoimentos que aparecem na página para convencer quem ainda não conhece a barbearia. ' +
-            "Adicione só avaliações reais, de clientes de verdade. Se não tiver nenhuma, a seção some da página. " +
-            "Depois de mexer, toque em <strong>Salvar alterações</strong>.</p>" +
-            '<div id="review-list"></div>' +
-            '<button type="button" class="svc-add" id="review-add">+ Adicionar avaliação</button>';
+            '<p class="desc">Os clientes avaliam direto na página, no formulário <strong>Avalie seu corte</strong>. ' +
+            "A avaliação só aparece no site depois que você tocar em <strong>Aprovar</strong> aqui — " +
+            "se for spam ou xingamento, toque em <strong>Excluir</strong> e ela nunca aparece.</p>" +
+            '<div id="owner-reviews"></div>';
           elOwnerBody.appendChild(reviewsCard);
-          renderReviewRows();
-          document.getElementById("review-add").addEventListener("click", function () {
-            if (!Array.isArray(draft.reviews)) draft.reviews = [];
-            draft.reviews.push({ name: "", text: "", stars: 5 });
-            confirmAllClosed = false;
-            renderReviewRows();
-            refreshDirty();
-            var names = elOwnerBody.querySelectorAll("#review-list .review-name");
-            var last = names[names.length - 1];
-            if (last) {
-              last.scrollIntoView({ behavior: "smooth", block: "center" });
-              last.focus({ preventScroll: true });
-            }
-          });
+          renderOwnerReviews();
+          if (ownerReviews === null && !ownerReviewsError) loadOwnerReviews();
 
           /* Pix do sinal */
           var pixCard = document.createElement("div");
@@ -4068,133 +4353,264 @@
           noBtn.focus();
         }
 
-        /* ----- Editor de avaliações ----- */
-        function renderReviewRows() {
-          var list = document.getElementById("review-list");
-          if (!list) return;
-          if (!Array.isArray(draft.reviews)) draft.reviews = [];
-          list.innerHTML = "";
-          if (!draft.reviews.length) {
-            var empty = document.createElement("p");
-            empty.className = "desc";
-            empty.textContent = "Nenhuma avaliação cadastrada — a seção não aparece para o cliente.";
-            list.appendChild(empty);
-            return;
-          }
-          draft.reviews.forEach(function (rev, i) {
-            var row = document.createElement("div");
-            row.className = "review-row";
+        /* ----- Moderação das avaliações (dono) -----
+           O cliente envia a nota na página pública e ela chega aqui
+           como pendente. Só aparece no site depois de aprovada.
+           Nome e comentário são texto de cliente: textContent sempre. */
+        function reviewIsApproved(rev) {
+          if (!rev || typeof rev !== "object") return false;
+          if (rev.approved === true || rev.is_approved === true || rev.published === true) return true;
+          var status = String(rev.status || "").toLowerCase();
+          return status === "approved" || status === "aprovada" || status === "published";
+        }
 
-            var fields = document.createElement("div");
-            fields.className = "fields";
-
-            var nameField = document.createElement("div");
-            nameField.className = "field";
-            var nameLabel = document.createElement("label");
-            nameLabel.textContent = "Nome do cliente";
-            var nameInput = document.createElement("input");
-            nameInput.type = "text";
-            nameInput.className = "review-name";
-            nameInput.value = rev.name || "";
-            nameInput.maxLength = 60;
-            nameInput.placeholder = "Ex.: Carlos S.";
-            nameInput.setAttribute("aria-label", "Nome do cliente da avaliação " + (i + 1));
-            nameInput.addEventListener("input", function () {
-              rev.name = nameInput.value;
-              nameInput.classList.remove("invalid");
-              confirmAllClosed = false;
-              refreshDirty();
-            });
-            nameField.appendChild(nameLabel);
-            nameField.appendChild(nameInput);
-            fields.appendChild(nameField);
-
-            var starsField = document.createElement("div");
-            starsField.className = "field";
-            var starsLabel = document.createElement("label");
-            starsLabel.textContent = "Estrelas";
-            var starsSelect = document.createElement("select");
-            starsSelect.setAttribute("aria-label", "Estrelas da avaliação " + (i + 1));
-            [5, 4, 3, 2, 1].forEach(function (n) {
-              var opt = document.createElement("option");
-              opt.value = String(n);
-              opt.textContent = "★★★★★".slice(0, n) + " (" + n + ")";
-              if (Number(rev.stars) === n) opt.selected = true;
-              starsSelect.appendChild(opt);
-            });
-            starsSelect.addEventListener("change", function () {
-              rev.stars = Number(starsSelect.value);
-              confirmAllClosed = false;
-              refreshDirty();
-            });
-            starsField.appendChild(starsLabel);
-            starsField.appendChild(starsSelect);
-            fields.appendChild(starsField);
-            row.appendChild(fields);
-
-            var textField = document.createElement("div");
-            textField.className = "field";
-            var textLabel = document.createElement("label");
-            textLabel.textContent = "O que o cliente disse";
-            var textInput = document.createElement("textarea");
-            textInput.className = "review-text";
-            textInput.rows = 2;
-            textInput.maxLength = 280;
-            textInput.value = rev.text || "";
-            textInput.placeholder = "Ex.: Melhor degradê da região, sempre saio satisfeito.";
-            textInput.setAttribute("aria-label", "Texto da avaliação " + (i + 1));
-            textInput.addEventListener("input", function () {
-              rev.text = textInput.value;
-              textInput.classList.remove("invalid");
-              confirmAllClosed = false;
-              refreshDirty();
-            });
-            textField.appendChild(textLabel);
-            textField.appendChild(textInput);
-            row.appendChild(textField);
-
-            var remove = document.createElement("button");
-            remove.type = "button";
-            remove.className = "svc-remove";
-            remove.style.width = "auto";
-            remove.style.padding = "10px 18px";
-            remove.textContent = "Remover avaliação";
-            remove.addEventListener("click", function () {
-              draft.reviews.splice(i, 1);
-              confirmAllClosed = false;
-              renderReviewRows();
-              refreshDirty();
-            });
-            row.appendChild(remove);
-            list.appendChild(row);
+        function loadOwnerReviews() {
+          return rpc("list_barbearia_reviews_owner", { p_password: ownerPassword }).then(function (data) {
+            if (!Array.isArray(data)) {
+              ownerReviews = null;
+              ownerReviewsError = true;
+            } else {
+              ownerReviews = data;
+              ownerReviewsError = false;
+            }
+            renderOwnerReviews();
+          }).catch(function () {
+            ownerReviews = null;
+            ownerReviewsError = true;
+            renderOwnerReviews();
           });
         }
 
-        function validateReviewsAndPix() {
-          if (!Array.isArray(draft.reviews)) draft.reviews = [];
-          var rows = elOwnerBody.querySelectorAll("#review-list .review-row");
-          var clean = [];
-          for (var i = 0; i < draft.reviews.length; i++) {
-            var rev = draft.reviews[i];
-            var name = String(rev.name == null ? "" : rev.name).trim();
-            var text = String(rev.text == null ? "" : rev.text).trim();
-            if (!name && !text) continue; // linha vazia: só descarta
-            var row = rows[i];
-            if (!name || !text) {
-              if (row) {
-                var bad = row.querySelector(!name ? ".review-name" : ".review-text");
-                if (bad) bad.classList.add("invalid");
-              }
-              ownerMsg("Confira as avaliações: a avaliação " + (i + 1) +
-                " precisa de nome e texto, ou toque em Remover avaliação.", "error");
+        function renderOwnerReviews() {
+          var box = document.getElementById("owner-reviews");
+          if (!box) return;
+          box.innerHTML = "";
+
+          var refresh = document.createElement("button");
+          refresh.type = "button";
+          refresh.className = "btn-ghost";
+          refresh.textContent = "Atualizar lista";
+          refresh.addEventListener("click", function () {
+            ownerReviews = null;
+            ownerReviewsError = false;
+            ownerReviewsNotice = null;
+            renderOwnerReviews();
+            loadOwnerReviews();
+          });
+          box.appendChild(refresh);
+
+          if (ownerReviewsNotice) {
+            var notice = document.createElement("p");
+            notice.className = "form-msg bookings-notice " + ownerReviewsNotice.kind;
+            notice.setAttribute("role", ownerReviewsNotice.kind === "error" ? "alert" : "status");
+            notice.textContent = ownerReviewsNotice.text;
+            box.appendChild(notice);
+          }
+
+          if (ownerReviews === null && !ownerReviewsError) {
+            var loading = document.createElement("p");
+            loading.className = "desc";
+            loading.style.marginTop = "14px";
+            loading.textContent = "Carregando as avaliações recebidas…";
+            box.appendChild(loading);
+            return;
+          }
+          if (ownerReviewsError) {
+            var err = document.createElement("p");
+            err.className = "desc";
+            err.style.marginTop = "14px";
+            err.textContent = "Não foi possível carregar as avaliações agora. Verifique sua internet e toque em Atualizar lista.";
+            box.appendChild(err);
+            return;
+          }
+          if (!ownerReviews.length) {
+            var empty = document.createElement("p");
+            empty.className = "desc";
+            empty.style.marginTop = "14px";
+            empty.textContent = "Nenhuma avaliação recebida ainda. Quando um cliente avaliar pelo site, ela aparece aqui para você aprovar.";
+            box.appendChild(empty);
+            return;
+          }
+
+          var pendingCount = 0, approvedCount = 0;
+          ownerReviews.forEach(function (rev) {
+            if (reviewIsApproved(rev)) approvedCount++; else pendingCount++;
+          });
+          var count = document.createElement("p");
+          count.className = "owner-reviews-count";
+          if (pendingCount) {
+            var strong = document.createElement("strong");
+            strong.textContent = pendingCount === 1
+              ? "1 avaliação aguardando aprovação"
+              : pendingCount + " avaliações aguardando aprovação";
+            count.appendChild(strong);
+            count.appendChild(document.createTextNode(" · "));
+          }
+          count.appendChild(document.createTextNode(
+            approvedCount === 1 ? "1 aprovada no site" : approvedCount + " aprovadas no site"));
+          box.appendChild(count);
+
+          /* Pendentes primeiro (em destaque), depois as aprovadas;
+             dentro de cada grupo, a mais recente primeiro. */
+          var sorted = ownerReviews.slice().sort(function (a, b) {
+            var pa = reviewIsApproved(a) ? 1 : 0;
+            var pb = reviewIsApproved(b) ? 1 : 0;
+            if (pa !== pb) return pa - pb;
+            var da = String(a.created_at || ""), db = String(b.created_at || "");
+            return da < db ? 1 : (da > db ? -1 : 0);
+          });
+
+          sorted.forEach(function (rev) {
+            var approved = reviewIsApproved(rev);
+            var stars = Math.round(Number(rev.stars));
+            if (!isFinite(stars)) stars = 0;
+            stars = Math.min(5, Math.max(0, stars));
+
+            var item = document.createElement("div");
+            item.className = "owner-review" + (approved ? "" : " pending");
+
+            var top = document.createElement("div");
+            top.className = "owner-review-top";
+            var starsEl = document.createElement("span");
+            starsEl.className = "stars";
+            starsEl.setAttribute("aria-label", stars + " de 5 estrelas");
+            starsEl.textContent = starsText(stars);
+            var who = document.createElement("span");
+            who.className = "who";
+            who.textContent = String(rev.name || "Cliente");
+            var badge = document.createElement("span");
+            badge.className = "review-badge";
+            badge.textContent = approved ? "Aprovada" : "Pendente";
+            top.appendChild(starsEl);
+            top.appendChild(who);
+            top.appendChild(badge);
+            item.appendChild(top);
+
+            var text = document.createElement("p");
+            text.className = "text";
+            text.textContent = "“" + String(rev.text || "") + "”";
+            item.appendChild(text);
+
+            var when = reviewDateLabel(rev.created_at);
+            if (when) {
+              var whenEl = document.createElement("p");
+              whenEl.className = "when";
+              whenEl.textContent = "Enviada em " + when;
+              item.appendChild(whenEl);
+            }
+
+            var actions = document.createElement("div");
+            actions.className = "owner-review-actions";
+            if (!approved) {
+              var approveBtn = document.createElement("button");
+              approveBtn.type = "button";
+              approveBtn.className = "btn-review-approve";
+              approveBtn.textContent = "Aprovar";
+              approveBtn.addEventListener("click", function () {
+                moderateReview(rev, "approve", approveBtn);
+              });
+              actions.appendChild(approveBtn);
+            }
+            var deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "btn-review-delete";
+            deleteBtn.textContent = "Excluir";
+            deleteBtn.addEventListener("click", function () {
+              confirmDeleteReview(rev);
+            });
+            actions.appendChild(deleteBtn);
+            item.appendChild(actions);
+            box.appendChild(item);
+          });
+        }
+
+        function moderateReview(rev, action, btn) {
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = action === "approve" ? "Aprovando…" : "Excluindo…";
+          }
+          return rpc("moderate_barbearia_review", {
+            p_password: ownerPassword,
+            p_id: rev.id,
+            p_action: action
+          }).then(function (ok) {
+            if (ok === false) {
+              ownerReviewsNotice = {
+                kind: "error",
+                text: "Não foi possível " + (action === "approve" ? "aprovar" : "excluir") +
+                  " essa avaliação. Atualize a lista e confira — ela pode já ter sido mexida."
+              };
+              renderOwnerReviews();
               return false;
             }
-            var stars = Math.round(Number(rev.stars));
-            if (!isFinite(stars)) stars = 5;
-            clean.push({ name: name, text: text, stars: Math.min(5, Math.max(1, stars)) });
-          }
-          draft.reviews = clean;
+            ownerReviewsNotice = {
+              kind: "ok",
+              text: action === "approve"
+                ? "Avaliação de " + String(rev.name || "cliente") + " aprovada — já está aparecendo na página para os clientes."
+                : "Avaliação de " + String(rev.name || "cliente") + " excluída. Ela não aparece no site."
+            };
+            /* Recarrega a lista do dono e a seção pública na hora. */
+            ownerReviews = null;
+            ownerReviewsError = false;
+            renderOwnerReviews();
+            loadOwnerReviews();
+            loadPublicReviews();
+            return true;
+          }).catch(function () {
+            ownerReviewsNotice = {
+              kind: "error",
+              text: "Não foi possível " + (action === "approve" ? "aprovar" : "excluir") +
+                " agora. Verifique sua internet e tente de novo — nada foi alterado."
+            };
+            renderOwnerReviews();
+            return false;
+          });
+        }
 
+        function confirmDeleteReview(rev) {
+          var modal = openModal();
+          modal.appendChild(modalTitle("Excluir avaliação?"));
+          modal.appendChild(modalDesc(
+            reviewIsApproved(rev)
+              ? "Essa avaliação está aprovada e aparecendo no site. Excluindo, ela some da página na hora. Não dá para desfazer."
+              : "Essa avaliação ainda não aparece no site. Excluindo, ela some daqui e nunca aparece para os clientes. Não dá para desfazer."));
+          var rows = modalRows([
+            ["Cliente", String(rev.name || "Cliente")],
+            ["Nota", starsText(Math.min(5, Math.max(0, Math.round(Number(rev.stars)) || 0)))]
+          ]);
+          modal.appendChild(rows);
+          var quote = document.createElement("p");
+          quote.className = "modal-desc";
+          quote.textContent = "“" + String(rev.text || "") + "”";
+          modal.appendChild(quote);
+          var actions = document.createElement("div");
+          actions.className = "modal-actions";
+          var yesBtn = document.createElement("button");
+          yesBtn.type = "button";
+          yesBtn.className = "btn-danger";
+          yesBtn.textContent = "Sim, excluir avaliação";
+          yesBtn.addEventListener("click", function () {
+            yesBtn.disabled = true;
+            yesBtn.textContent = "Excluindo…";
+            moderateReview(rev, "delete", null).then(function (done) {
+              if (done) { closeModal(); return; }
+              yesBtn.disabled = false;
+              yesBtn.textContent = "Sim, excluir avaliação";
+              closeModal();
+            });
+          });
+          var noBtn = document.createElement("button");
+          noBtn.type = "button";
+          noBtn.className = "btn-ghost";
+          noBtn.textContent = "Voltar, manter a avaliação";
+          noBtn.addEventListener("click", closeModal);
+          actions.appendChild(yesBtn);
+          actions.appendChild(noBtn);
+          modal.appendChild(actions);
+          noBtn.focus();
+        }
+
+        function validatePix() {
           draft.pix_key = String(draft.pix_key == null ? "" : draft.pix_key).trim();
           var pct = draft.pix_percent === "" ? NaN : Number(draft.pix_percent);
           if (draft.pix_key && (!isFinite(pct) || pct < 0 || pct > 100)) {
@@ -4257,7 +4673,7 @@
           /* Serviços primeiro: nome vazio ou valor inválido/negativo
              barra o salvamento inteiro, sem gravar nada. */
           if (!validateServices()) return;
-          if (!validateReviewsAndPix()) return;
+          if (!validatePix()) return;
           var whats = normalizeWhatsapp(draft.whatsapp);
           if (whats.length < 12 || whats.length > 13) {
             ownerMsg("Confira o número de WhatsApp: digite com DDD, ex.: (86) 99999-9999.", "error");
@@ -4285,9 +4701,8 @@
             confirmAllClosed = false;
             applySchedule(cloneSchedule(draft), false);
             renderServiceRows();
-            renderReviewRows();
             refreshDirty();
-            ownerMsg("Salvo! Dias, horários, preços, avaliações e Pix já estão valendo para o cliente.", "ok");
+            ownerMsg("Salvo! Dias, horários, preços e Pix já estão valendo para o cliente.", "ok");
           }).catch(function () {
             btn.disabled = false;
             btn.textContent = "Salvar alterações";
@@ -4301,7 +4716,9 @@
         buildDays();
         buildTimes();
         updateSummary();
+        renderReviews();
         loadSchedule();
+        loadPublicReviews();
         if (location.hash === "#dono") openOwner();
       })();
     </script>
