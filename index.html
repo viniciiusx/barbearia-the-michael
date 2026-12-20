@@ -736,6 +736,7 @@
       .form-msg.ok { color: var(--ok); border-color: var(--ok); }
       .cancel-results { margin-top: 18px; display: grid; gap: 12px; }
       .cancel-result { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--bg-2); }
+      .cancel-result .r-client { margin: 0 0 10px; font-weight: 800; font-size: 18px; line-height: 1.35; color: var(--gold-2); overflow-wrap: anywhere; }
       .cancel-result .r-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
       .cancel-result .r-time { font-family: "Bebas Neue", "Archivo", sans-serif; font-size: 30px; line-height: 1; color: var(--gold); }
       .cancel-result .r-service { font-weight: 800; font-size: 16px; }
@@ -756,7 +757,7 @@
       }
       /* Enquanto os botões do topo estão na tela, o flutuante some
          pra não cobrir o "Baixar o app" no celular */
-      .float-whats.float-hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
+      .float-whats.float-hidden { display: none; }
       .float-whats svg { width: 30px; height: 30px; }
       .float-whats:hover { background: #3fe07c; }
       body.owner-open .float-whats, body.owner-open .confirm-bar { display: none; }
@@ -2710,6 +2711,14 @@
             var card = document.createElement("div");
             card.className = "cancel-result";
 
+            var clientName = String(bk.client_name || "").trim();
+            if (clientName) {
+              var client = document.createElement("p");
+              client.className = "r-client";
+              client.textContent = "Agendamento de " + clientName;
+              card.appendChild(client);
+            }
+
             var top = document.createElement("div");
             top.className = "r-top";
             var time = document.createElement("span");
@@ -2726,7 +2735,6 @@
             meta.className = "r-meta";
             var price = parsePrice(bk.price);
             meta.textContent = cancelDateLabel(bk.booking_date) +
-              (bk.client_name ? " · " + String(bk.client_name) : "") +
               (isFinite(price) ? " · " + money(price) : "") +
               " · Código " + code;
             card.appendChild(meta);
