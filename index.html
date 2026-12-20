@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d0b09" />
-    <meta name="description" content="Agende seu corte na Barbearia The Michael: escolha o serviço, o dia e o horário e confirme pelo WhatsApp. Rua 5, nº 3470 — CEP 64057-346." />
+    <meta name="description" content="Agende seu corte na Barbearia The Michael: escolha o serviço, o dia e o horário e confirme aqui mesmo, sem sair da página. Rua 5, nº 3470 — CEP 64057-346." />
     <!-- Instalar na tela inicial (PWA): manifest + ícone da logo.
          Cliente: manifest.json (abre o agendamento).
          Profissional (#profissional, ou #dono — link antigo, mantido
@@ -472,17 +472,18 @@
         font-family: "Bebas Neue", "Archivo", sans-serif;
         font-size: 30px; line-height: 1; color: var(--gold); flex: none;
       }
-      .btn-whats {
+      .btn-confirm-main {
         flex: none; display: inline-flex; align-items: center; gap: 10px;
-        background: var(--green); color: #06351a;
+        background: var(--gold-grad); color: var(--gold-ink);
         border: none; border-radius: 999px;
         font-weight: 800; font-size: 16px;
         padding: 15px 26px; min-height: 56px;
-        transition: background .15s ease, transform .15s ease;
+        box-shadow: 0 10px 28px rgba(224,170,62,.28);
+        transition: filter .15s ease, transform .15s ease;
       }
-      .btn-whats:hover { background: #3fe07c; }
-      .btn-whats:active { transform: scale(.98); }
-      .btn-whats svg { width: 22px; height: 22px; flex: none; }
+      .btn-confirm-main:hover { filter: brightness(1.07); }
+      .btn-confirm-main:active { transform: scale(.98); }
+      .btn-confirm-main svg { width: 22px; height: 22px; flex: none; }
 
       /* ---------- Área do profissional ---------- */
       .owner {
@@ -815,7 +816,7 @@
       .cancel-result .booking-cancel { margin-top: 12px; }
       .cancel-success-actions { margin-top: 16px; display: grid; gap: 10px; }
       .cancel-success-actions a.btn-gold { text-decoration: none; }
-      .whats-note { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; }
+      .success-note { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; }
       .time.occupied { opacity: .45; }
       .float-whats {
         position: fixed; right: 16px; z-index: 60;
@@ -1077,8 +1078,8 @@
         .step-head .hint { display: none; }
         .summary .s-price { display: none; }
         .summary .s-main { font-size: 15px; }
-        .btn-whats { padding: 15px 20px; }
-        .btn-whats .extra { display: none; }
+        .btn-confirm-main { padding: 15px 20px; }
+        .btn-confirm-main .extra { display: none; }
         .owner-card { padding: 18px; }
         .slot-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
       }
@@ -1122,7 +1123,7 @@
     <main class="wrap" id="agendar">
       <div class="booking-head">
         <h2>Agende seu horário</h2>
-        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e o WhatsApp abre com o aviso pronto para a barbearia. Se tiver imprevisto, cancele aqui mesmo com seu telefone e o código do agendamento.</p>
+        <p>Monte seu agendamento abaixo. Horários já agendados aparecem riscados. Ao confirmar, seu horário fica <strong>bloqueado na hora</strong> e a barbearia já recebe o aviso aqui pelo site/app — tudo sem sair da página. Se tiver imprevisto, cancele aqui mesmo com seu telefone e o código do agendamento.</p>
         <p class="schedule-note" id="schedule-note" hidden></p>
       </div>
 
@@ -1206,7 +1207,7 @@
       <!-- Cancelar agendamento -->
       <section class="cancel-card" id="cancelar" aria-label="Cancelar agendamento">
         <h2>Teve um imprevisto?</h2>
-        <p>Sem problema. Coloque o <strong>telefone</strong> e o <strong>código do agendamento</strong> — os dois juntos, para ninguém ver nem cancelar o horário de outra pessoa. O horário é liberado na hora e o WhatsApp abre com o aviso pronto para a barbearia.</p>
+        <p>Sem problema. Coloque o <strong>telefone</strong> e o <strong>código do agendamento</strong> — os dois juntos, para ninguém ver nem cancelar o horário de outra pessoa. O horário é liberado na hora e a barbearia já recebe o aviso aqui pelo site/app.</p>
         <button class="btn-cancel-open" id="btn-cancel-open" type="button" aria-expanded="false">Cancelar agendamento</button>
         <form class="cancel-form" id="cancel-form" hidden novalidate>
           <div class="fields">
@@ -1219,7 +1220,7 @@
               <input id="cancel-code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: A1B2C3" />
             </div>
           </div>
-          <p class="cancel-hint">O código aparece na tela de confirmação quando você agenda e também vai na mensagem do WhatsApp. Perdeu o código? Chame a barbearia no WhatsApp que ela cancela pra você.</p>
+          <p class="cancel-hint">O código aparece na tela de confirmação quando você agenda — guarde ele. Perdeu o código? Chame a barbearia no WhatsApp que ela cancela pra você.</p>
           <p class="form-msg" id="cancel-msg" hidden></p>
           <div class="cancel-results" id="cancel-results" aria-live="polite"></div>
           <button class="btn-danger" id="btn-cancel-submit" type="submit" style="margin-top:16px">Buscar meu agendamento</button>
@@ -1397,8 +1398,8 @@
           <div class="s-sub" id="summary-sub">Depois dia, horário e nome</div>
         </div>
         <div class="s-price" id="summary-price" aria-hidden="true"></div>
-        <button class="btn-whats" id="btn-confirm" type="button">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 4.54 0 8.23 3.7 8.23 8.23 0 4.55-3.69 8.24-8.23 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.24-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+        <button class="btn-confirm-main" id="btn-confirm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>
           Confirmar<span class="extra">&nbsp;agendamento</span>
         </button>
       </div>
@@ -2743,25 +2744,10 @@
           navigator.serviceWorker.register("sw.js").catch(function () {});
         }
 
-        /* ---------- WhatsApp do profissional (aviso pronto) ---------- */
-        function whatsDest() {
-          return (schedule && schedule.whatsapp) ? schedule.whatsapp : FALLBACK_WHATSAPP;
-        }
-        function whatsUrl(lines) {
-          return "https://wa.me/" + whatsDest() + "?text=" + encodeURIComponent(lines.join("\n"));
-        }
-        /* Tenta abrir o WhatsApp já com a mensagem pronta.
-           Alguns navegadores bloqueiam abertura automática após
-           a resposta do servidor — por isso a tela sempre mantém
-           um botão visível com o mesmo link. */
-        function openWhatsApp(lines) {
-          var url = whatsUrl(lines);
-          try {
-            var win = window.open(url, "_blank");
-            if (win) { try { win.opener = null; } catch (e) {} }
-          } catch (e) { /* botão visível na tela resolve */ }
-          return url;
-        }
+        /* Agendamento e cancelamento ficam só no site/app:
+           nada abre o WhatsApp. O profissional é avisado pela
+           notificação push e vê tudo na área do profissional.
+           O botão flutuante continua só como contato geral. */
 
         /* ---------- Confirmar: resumo -> agendamento real ---------- */
         document.getElementById("btn-confirm").addEventListener("click", function () {
@@ -2781,15 +2767,18 @@
         function showSummary(nome, phone) {
           var modal = openModal();
           modal.appendChild(modalTitle("Confira seu agendamento"));
-          modal.appendChild(modalDesc("Se estiver tudo certo, toque em Confirmar agendamento. Seu horário fica bloqueado na hora e o WhatsApp abre com o aviso pronto — é só tocar em enviar para avisar a barbearia."));
-          modal.appendChild(modalRows([
+          modal.appendChild(modalDesc("Se estiver tudo certo, toque em Confirmar agendamento. Seu horário fica bloqueado na hora e a barbearia já recebe o aviso — tudo aqui pelo site/app, sem precisar enviar nada."));
+          var summaryRows = [
             ["Serviço", state.service.name],
             ["Dia", dateLabel(state.date)],
             ["Horário", state.time],
             ["Valor", money(state.service.price)],
             ["Nome", nome],
             ["WhatsApp", elTelefone.value.trim()]
-          ]));
+          ];
+          var obsText = elObs.value.trim();
+          if (obsText) summaryRows.push(["Observação", obsText]);
+          modal.appendChild(modalRows(summaryRows));
           var msgSlot = document.createElement("div");
           modal.appendChild(msgSlot);
           var actions = document.createElement("div");
@@ -2848,36 +2837,22 @@
 
         function showSuccess(code, nome, phone) {
           var service = state.service, date = state.date, time = state.time;
-          var obs = elObs.value.trim();
           var phoneLabel = elTelefone.value.trim() || formatWhatsapp("55" + phone);
-
-          /* Aviso de novo agendamento: abre o WhatsApp do profissional já
-             com a mensagem pronta. Se o navegador bloquear, o
-             botão grande abaixo leva ao mesmo lugar. */
-          var lines = [
-            "Olá, Barbearia The Michael! Novo agendamento pelo site:",
-            "",
-            "• Cliente: " + nome,
-            "• Telefone: " + phoneLabel,
-            "• Serviço: " + service.name + " — " + money(service.price),
-            "• Dia: " + dateLabel(date),
-            "• Horário: " + time,
-            "• Código do agendamento: " + code
-          ];
-          if (obs) lines.push("• Observação: " + obs);
-          var whatsLink = openWhatsApp(lines);
 
           var modal = openModal();
           modal.appendChild(modalTitle("Agendamento confirmado!"));
-          modal.appendChild(modalDesc("Seu horário está reservado. Abrimos o WhatsApp com o aviso pronto: é só tocar em enviar para avisar a barbearia. Se o WhatsApp não abriu, toque no botão abaixo."));
-          modal.appendChild(modalRows([
+          modal.appendChild(modalDesc("Seu horário está reservado e a barbearia já recebeu o aviso do seu agendamento. É só chegar no dia e horário marcados."));
+          var successRows = [
             ["Serviço", service.name],
             ["Dia", dateLabel(date)],
             ["Horário", time],
             ["Valor", money(service.price)],
             ["Nome", nome],
             ["WhatsApp", phoneLabel]
-          ]));
+          ];
+          var obs = elObs.value.trim();
+          if (obs) successRows.push(["Observação", obs]);
+          modal.appendChild(modalRows(successRows));
 
           /* Código em destaque: é ele, junto com o telefone,
              que permite cancelar depois sem expor outros clientes. */
@@ -2954,24 +2929,16 @@
           }
 
           var note = document.createElement("p");
-          note.className = "whats-note";
+          note.className = "success-note";
           note.textContent = "Precisou cancelar depois? Volte aqui no site, em “Cancelar agendamento”, e coloque seu telefone junto com o código acima.";
           modal.appendChild(note);
 
           var actions = document.createElement("div");
           actions.className = "modal-actions";
-          var whatsBtn = document.createElement("a");
-          whatsBtn.className = "btn-gold";
-          whatsBtn.style.textDecoration = "none";
-          whatsBtn.target = "_blank";
-          whatsBtn.rel = "noopener";
-          whatsBtn.href = whatsLink;
-          whatsBtn.textContent = "Enviar confirmação no WhatsApp";
-          actions.appendChild(whatsBtn);
           var closeBtn = document.createElement("button");
           closeBtn.type = "button";
-          closeBtn.className = "btn-ghost";
-          closeBtn.textContent = "Fechar";
+          closeBtn.className = "btn-gold";
+          closeBtn.textContent = "Pronto";
           closeBtn.addEventListener("click", closeModal);
           actions.appendChild(closeBtn);
           modal.appendChild(actions);
@@ -3093,32 +3060,15 @@
                 return;
               }
               closeModal();
-              /* Aviso de cancelamento: abre o WhatsApp do profissional já
-                 com a mensagem pronta, mantendo botão visível. */
-              var lines = [
-                "Olá, Barbearia The Michael! Cancelei meu agendamento pelo site:",
-                "",
-                "• Cliente: " + (clientName || "Cliente"),
-                "• Telefone: " + formatWhatsapp("55" + phone),
-                "• Serviço: " + serviceName,
-                "• Dia: " + dayText,
-                "• Horário: " + timeText,
-                "• Código do agendamento: " + code,
-                "",
-                "O horário foi liberado. Obrigado!"
-              ];
-              var whatsLink = openWhatsApp(lines);
               elCancelResults.innerHTML = "";
-              cancelMsg("Agendamento cancelado, horário liberado. Abrimos o WhatsApp com o aviso pronto: é só tocar em enviar para avisar a barbearia. Se não abriu, toque no botão abaixo. Obrigado por avisar!", "ok");
+              cancelMsg("Agendamento cancelado, horário liberado. A barbearia já recebeu o aviso aqui pelo site/app. Obrigado por avisar!", "ok");
               var wrap = document.createElement("div");
               wrap.className = "cancel-success-actions";
-              var whatsBtn = document.createElement("a");
-              whatsBtn.className = "btn-gold";
-              whatsBtn.target = "_blank";
-              whatsBtn.rel = "noopener";
-              whatsBtn.href = whatsLink;
-              whatsBtn.textContent = "Enviar aviso de cancelamento no WhatsApp";
-              wrap.appendChild(whatsBtn);
+              var againBtn = document.createElement("a");
+              againBtn.className = "btn-gold";
+              againBtn.href = "#agendar";
+              againBtn.textContent = "Agendar outro horário";
+              wrap.appendChild(againBtn);
               elCancelResults.appendChild(wrap);
               if (state.date) fetchBookedSlots();
               fetchTodayQueue();
@@ -3154,7 +3104,7 @@
             return;
           }
           if (!code) {
-            cancelMsg("Digite também o código do agendamento. Ele apareceu na tela de confirmação e foi na mensagem do WhatsApp.", "error");
+            cancelMsg("Digite também o código do agendamento. Ele apareceu na tela de confirmação quando você agendou.", "error");
             document.getElementById("cancel-code").focus();
             return;
           }
@@ -3784,7 +3734,7 @@
           servicesCard.className = "owner-card";
           servicesCard.innerHTML = "<h3>Serviços e preços</h3>" +
             '<p class="desc">Edite o nome e o valor de cada serviço, adicione um novo ou remova o que não oferece mais. ' +
-            "É isso que o cliente vê na página e o valor que vai na mensagem do WhatsApp. " +
+            "É isso que o cliente vê na página ao agendar. " +
             "Depois de mexer, toque em <strong>Salvar alterações</strong>.</p>" +
             '<div class="svc-head" aria-hidden="true"><span>Nome do serviço</span><span>Valor</span><span></span></div>' +
             '<div id="svc-list"></div>' +
@@ -3878,8 +3828,10 @@
           /* WhatsApp */
           var whatsCard = document.createElement("div");
           whatsCard.className = "owner-card";
-          whatsCard.innerHTML = "<h3>WhatsApp que recebe os agendamentos</h3>" +
-            '<p class="desc">É para este número que o cliente envia o pedido de agendamento. Digite com DDD, ex.: (86) 99999-9999.</p>' +
+          whatsCard.innerHTML = "<h3>WhatsApp de contato da barbearia</h3>" +
+            '<p class="desc">É o número do botão de WhatsApp no site, para o cliente tirar dúvidas. ' +
+            "Os agendamentos e cancelamentos ficam só no site/app — você é avisado pela notificação e vê tudo aqui na sua área. " +
+            "Digite com DDD, ex.: (86) 99999-9999.</p>" +
             '<div class="field"><label for="owner-whats">Número de WhatsApp</label>' +
             '<input id="owner-whats" type="tel" inputmode="tel" autocomplete="tel" /></div>';
           elOwnerBody.appendChild(whatsCard);
