@@ -315,8 +315,22 @@
         font-family: "Bebas Neue", "Archivo", sans-serif;
         font-size: 30px; line-height: 1; color: var(--gold);
         letter-spacing: .02em; margin-top: auto;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
       .service .price small { font-size: 16px; }
+      /* Setinha ao lado do valor: tocar no cartão leva direto
+         pra escolha do dia e do horário (passos 2 e 3). */
+      .service .price-go {
+        flex: none; width: 30px; height: 30px; border-radius: 50%;
+        border: 2px solid var(--line); color: var(--gold);
+        display: grid; place-items: center;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+      }
+      .service .price-go svg { width: 15px; height: 15px; }
+      .service:hover .price-go, .service[aria-pressed="true"] .price-go {
+        background: var(--gold); border-color: var(--gold); color: var(--gold-ink);
+      }
+      .service:hover .price-go { transform: translateY(2px); }
       .service .badge {
         position: absolute; top: -10px; left: 14px;
         background: var(--red); color: #fff;
@@ -924,16 +938,17 @@
       .booking-cancel { margin-top: 12px; background: transparent; color: var(--error); border: 2px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 14px; padding: 9px 18px; min-height: 44px; }
       .booking-cancel:hover { border-color: var(--error); }
       .booking-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-      .btn-clear-old {
+      .btn-clear-old, .btn-clear-finance {
         display: inline-flex; align-items: center; gap: 8px;
         background: transparent; color: var(--error);
         border: 2px solid var(--line); border-radius: 999px;
         font-weight: 700; font-size: 14px;
         padding: 10px 18px; min-height: 44px;
       }
-      .btn-clear-old:hover:not(:disabled) { border-color: var(--error); }
-      .btn-clear-old:disabled { opacity: .45; cursor: not-allowed; }
-      .btn-clear-old svg { width: 16px; height: 16px; flex: none; }
+      .btn-clear-old:hover:not(:disabled),
+      .btn-clear-finance:hover:not(:disabled) { border-color: var(--error); }
+      .btn-clear-old:disabled, .btn-clear-finance:disabled { opacity: .45; cursor: not-allowed; }
+      .btn-clear-old svg, .btn-clear-finance svg { width: 16px; height: 16px; flex: none; }
       .bookings-notice { margin-top: 14px; }
 
       /* ---------- Profissional: finanças ---------- */
@@ -1005,11 +1020,14 @@
       .finance-amount-wrap input { padding-left: 46px; font-variant-numeric: tabular-nums; }
       .finance-msg-slot .form-msg { margin: 0 0 14px; }
       .finance-list-head {
-        display: flex; align-items: center; gap: 12px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
         border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px;
       }
       .finance-list-head h4 { margin: 0; font-size: 16px; font-weight: 800; }
-      .finance-list-head .btn-ghost { margin-left: auto; flex: none; }
+      .finance-list-actions {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        margin-left: auto;
+      }
       .finance-entry {
         display: flex; align-items: center; gap: 12px;
         border: 1px solid var(--line); border-radius: 14px;
@@ -1029,7 +1047,8 @@
         font-weight: 700; font-size: 13.5px;
         padding: 8px 14px; min-height: 44px;
       }
-      .finance-entry .e-delete:hover { border-color: var(--error); }
+      .finance-entry .e-delete:hover:not(:disabled) { border-color: var(--error); }
+      .finance-entry .e-delete:disabled { opacity: .45; cursor: not-allowed; }
       @media (max-width: 420px) {
         .finance-entry { flex-wrap: wrap; }
         .finance-entry .e-main { flex-basis: calc(100% - 110px); }
@@ -1125,7 +1144,7 @@
       .btn-ghost, .btn-danger, .btn-cancel-open, .btn-review-approve,
       .btn-review-delete, .owner-close, .hero-meta > button,
       .route-option, .finance-chip, .svc-add, .svc-remove,
-      .booking-cancel, .btn-clear-old, .finance-entry .e-delete,
+      .booking-cancel, .btn-clear-old, .btn-clear-finance, .finance-entry .e-delete,
       .weekday-expand, .info-card .link, .float-whats {
         transition: transform .18s cubic-bezier(.34, 1.4, .64, 1),
           filter .18s ease, box-shadow .18s ease,
@@ -1141,7 +1160,8 @@
         .btn-ghost:hover:not(:disabled), .btn-review-delete:hover:not(:disabled),
         .owner-close:hover, .hero-meta > button:hover, .finance-chip:hover,
         .svc-add:hover, .svc-remove:hover, .booking-cancel:hover,
-        .btn-clear-old:hover:not(:disabled), .finance-entry .e-delete:hover {
+        .btn-clear-old:hover:not(:disabled), .btn-clear-finance:hover:not(:disabled),
+        .finance-entry .e-delete:hover {
           transform: translateY(-1px);
           box-shadow: 0 8px 20px rgba(224, 170, 62, .16);
         }
@@ -1161,6 +1181,7 @@
       .hero-meta > button:active, .route-option:active,
       .finance-chip:active, .svc-add:active, .svc-remove:active,
       .booking-cancel:active, .btn-clear-old:active:not(:disabled),
+      .btn-clear-finance:active:not(:disabled),
       .finance-entry .e-delete:active, .weekday-expand:active {
         transform: scale(.96);
         transition-duration: .07s;
@@ -1319,7 +1340,7 @@
         .btn-review-delete:active, .owner-close:active,
         .hero-meta > button:active, .route-option:active,
         .finance-chip:active, .svc-add:active, .svc-remove:active,
-        .booking-cancel:active, .btn-clear-old:active,
+        .booking-cancel:active, .btn-clear-old:active, .btn-clear-finance:active,
         .finance-entry .e-delete:active, .weekday-expand:active,
         .float-whats:active, .float-whats:hover,
         .service:active, .day:active, .time:active, .slot:active,
@@ -1393,7 +1414,7 @@
         <div class="step-head">
           <span class="step-num">1</span>
           <h3>Escolha o serviço</h3>
-          <span class="hint">Preços fixos, sem surpresa</span>
+          <span class="hint">Toque no valor e escolha dia e horário</span>
         </div>
         <div class="services" id="services" role="group" aria-label="Serviços"></div>
         <p class="step-error">Escolha um serviço para continuar.</p>
@@ -1905,6 +1926,33 @@
           }, ms || 450);
         }
 
+        /* Direcionamento entre os passos: ao tocar no valor do
+           serviço, a página desce sozinha pra escolha do dia; ao
+           escolher o dia, desce pra escolha do horário. É só uma
+           rolagem suave — nada trava: o cliente continua podendo
+           deslizar a página pra ver tudo (galeria, avaliações,
+           endereço) e voltar quando quiser. Se ele começar a
+           deslizar por conta própria logo após o toque, o
+           direcionamento é cancelado e quem manda é ele. */
+        var goToStepTimer = null;
+        function cancelGoToStep() {
+          if (goToStepTimer) { clearTimeout(goToStepTimer); goToStepTimer = null; }
+        }
+        window.addEventListener("wheel", cancelGoToStep, { passive: true });
+        window.addEventListener("touchmove", cancelGoToStep, { passive: true });
+        function goToStep(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          cancelGoToStep();
+          var reduced = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          /* Espera o pulinho do escolhido aparecer antes de descer. */
+          goToStepTimer = setTimeout(function () {
+            goToStepTimer = null;
+            el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          }, reduced ? 0 : 340);
+        }
+
         function money(v) {
           return "R$ " + Number(v).toLocaleString("pt-BR", {
             minimumFractionDigits: 2, maximumFractionDigits: 2
@@ -2059,7 +2107,8 @@
             btn.type = "button";
             btn.className = "service";
             btn.setAttribute("aria-pressed", selected ? "true" : "false");
-            btn.setAttribute("aria-label", svc.name + ", " + money(svc.price));
+            btn.setAttribute("aria-label", svc.name + ", " + money(svc.price) +
+              ". Toque para escolher o dia e o horário");
 
             if (svc.name === "Corte + Barba + Sobrancelha") {
               var badge = document.createElement("span");
@@ -2080,10 +2129,17 @@
 
             var price = document.createElement("span");
             price.className = "price";
+            var priceValue = document.createElement("span");
             var small = document.createElement("small");
             small.textContent = "R$";
-            price.appendChild(small);
-            price.appendChild(document.createTextNode(" " + cardPrice(svc.price)));
+            priceValue.appendChild(small);
+            priceValue.appendChild(document.createTextNode(" " + cardPrice(svc.price)));
+            price.appendChild(priceValue);
+            var priceGo = document.createElement("span");
+            priceGo.className = "price-go";
+            priceGo.setAttribute("aria-hidden", "true");
+            priceGo.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0 6-6m-6 6-6-6"/></svg>';
+            price.appendChild(priceGo);
             btn.appendChild(price);
 
             btn.addEventListener("click", function () {
@@ -2095,6 +2151,11 @@
               popPick(btn);
               clearMissing("step-service");
               updateSummary();
+              /* Tocou no valor: desce direto pra escolher o dia
+                 (e, se o dia já estiver escolhido, pro horário).
+                 Dia e horário já escolhidos ficam como estão. */
+              if (!state.date) goToStep("step-day");
+              else if (!state.time) goToStep("step-time");
             });
             elServices.appendChild(btn);
           });
@@ -2138,6 +2199,8 @@
                 buildTimes();
                 updateSummary();
                 fetchBookedSlots();
+                /* Dia escolhido: desce direto pra escolha do horário. */
+                goToStep("step-time");
               });
               elDays.appendChild(btn);
             })(d, offset);
@@ -3044,7 +3107,10 @@
         }
 
         function runInstallPrompt(promptEvent) {
-          promptEvent.prompt();
+          /* Abre a janela de instalação do navegador
+             (beforeinstallprompt) — não é o diálogo do sistema. */
+          var showInstallDialog = promptEvent.prompt.bind(promptEvent);
+          showInstallDialog();
           if (promptEvent.userChoice && promptEvent.userChoice.then) {
             promptEvent.userChoice.then(function (choice) {
               if (choice && choice.outcome === "accepted") refreshInstallButton();
@@ -3485,6 +3551,7 @@
         var ownerFinance = null;   // lançamentos avulsos; null = ainda não carregou
         var ownerFinanceError = false;
         var ownerFinanceNotice = null; // retorno de adicionar/excluir, junto do formulário
+        var ownerFinanceClearing = false; // true enquanto o "Limpar saldos" apaga
         var financeFormDraft = { description: "", amount: "", date: "" };
         var ownerReviews = null;     // avaliações recebidas; null = ainda não carregou
         var ownerReviewsError = false;
@@ -3550,6 +3617,7 @@
           ownerFinance = null;
           ownerFinanceError = false;
           ownerFinanceNotice = null;
+          ownerFinanceClearing = false;
           financeFormDraft = { description: "", amount: "", date: "" };
           ownerReviews = null;
           ownerReviewsError = false;
@@ -3976,7 +4044,12 @@
               '<button type="submit" class="btn-gold" id="finance-add">Adicionar ganho</button>' +
             "</form>" +
             '<div class="finance-list-head"><h4>Lançamentos avulsos recentes</h4>' +
-            '<button type="button" class="btn-ghost" id="finance-refresh">Atualizar</button></div>' +
+            '<div class="finance-list-actions">' +
+            '<button type="button" class="btn-clear-finance" id="finance-clear" disabled>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/></svg>' +
+            '<span id="finance-clear-label">Limpar saldos</span></button>' +
+            '<button type="button" class="btn-ghost" id="finance-refresh">Atualizar</button>' +
+            "</div></div>" +
             '<div id="finance-list"></div>';
           elOwnerBody.appendChild(financeCard);
 
@@ -4017,7 +4090,9 @@
             finChips.appendChild(chip);
           });
           document.getElementById("finance-form").addEventListener("submit", submitFinanceEntry);
+          document.getElementById("finance-clear").addEventListener("click", confirmClearFinance);
           document.getElementById("finance-refresh").addEventListener("click", function () {
+            if (ownerFinanceClearing) return;
             ownerFinance = null;
             ownerFinanceError = false;
             ownerFinanceNotice = null;
@@ -4831,16 +4906,26 @@
           noBtn.focus();
         }
 
-        /* Limpar a tela: apaga no servidor os agendamentos de dias
-           que já passaram e os cancelados. Os próximos agendamentos
-           confirmados ficam. A senha vai junto e é conferida lá. */
+        /* Limpar agendamentos (só na aba Agendamentos): apaga no
+           servidor SOMENTE os agendamentos de dias que já passaram
+           e os cancelados. Os próximos agendamentos confirmados
+           ficam, e as Finanças não são tocadas — nenhum saldo nem
+           lançamento avulso é apagado aqui. Para limpar saldos,
+           existe o botão próprio na aba Finanças. A senha vai
+           junto e é conferida lá. */
         function confirmClearOldBookings() {
           var modal = openModal();
           modal.appendChild(modalTitle("Limpar agendamentos antigos?"));
           modal.appendChild(modalDesc(
-            "Isso apaga os agendamentos de dias que já passaram e os que foram cancelados, " +
+            "Isso apaga SOMENTE os agendamentos de dias que já passaram e os que foram cancelados, " +
             "para a lista não ficar poluída. Os próximos agendamentos confirmados continuam " +
-            "na tela, do mesmo jeito. Não dá para desfazer."));
+            "na tela, do mesmo jeito. As Finanças NÃO são apagadas: nenhum saldo nem lançamento " +
+            "avulso é tocado. Não dá para desfazer."));
+          modal.appendChild(modalRows([
+            ["Apaga", "Agendamentos passados e cancelados"],
+            ["Mantém", "Próximos agendamentos confirmados"],
+            ["Finanças", "Não serão apagadas"]
+          ]));
           var msgSlot = document.createElement("div");
           modal.appendChild(msgSlot);
           var actions = document.createElement("div");
@@ -4848,7 +4933,7 @@
           var yesBtn = document.createElement("button");
           yesBtn.type = "button";
           yesBtn.className = "btn-danger";
-          yesBtn.textContent = "Confirmar";
+          yesBtn.textContent = "Sim, limpar agendamentos";
           yesBtn.addEventListener("click", function () {
             yesBtn.disabled = true;
             yesBtn.textContent = "Limpando…";
@@ -4858,19 +4943,19 @@
               if (result === null || result === "" || !isFinite(removed) || removed < 0) {
                 /* -1 = senha não conferiu no servidor: nada foi apagado. */
                 yesBtn.disabled = false;
-                yesBtn.textContent = "Confirmar";
+                yesBtn.textContent = "Sim, limpar agendamentos";
                 msgSlot.appendChild(modalMsg(
-                  "Não foi possível limpar: a senha do profissional não conferiu. Nada foi apagado — feche esta janela, saia da área do profissional e entre de novo com a senha certa.", "error"));
+                  "Não foi possível limpar: a senha do profissional não conferiu. Nada foi apagado — nem agendamentos, nem Finanças. Feche esta janela, saia da área do profissional e entre de novo com a senha certa.", "error"));
                 return;
               }
               closeModal();
               ownerBookingsNotice = {
                 kind: "ok",
                 text: removed === 0
-                  ? "Nada para limpar — não havia agendamento antigo nem cancelado na lista."
+                  ? "Nada para limpar — não havia agendamento antigo nem cancelado na lista. As Finanças não foram tocadas."
                   : removed === 1
-                    ? "1 agendamento removido. A lista ficou só com os próximos confirmados."
-                    : removed + " agendamentos removidos. A lista ficou só com os próximos confirmados."
+                    ? "1 agendamento removido. A lista ficou só com os próximos confirmados. As Finanças não foram apagadas."
+                    : removed + " agendamentos removidos. A lista ficou só com os próximos confirmados. As Finanças não foram apagadas."
               };
               /* Recarrega a lista na hora, sem recarregar a página. */
               ownerBookings = null;
@@ -4879,15 +4964,15 @@
               loadOwnerBookings();
             }).catch(function () {
               yesBtn.disabled = false;
-              yesBtn.textContent = "Confirmar";
+              yesBtn.textContent = "Sim, limpar agendamentos";
               msgSlot.appendChild(modalMsg(
-                "Não foi possível limpar agora. Verifique sua internet e tente de novo — nada foi apagado.", "error"));
+                "Não foi possível limpar agora. Verifique sua internet e tente de novo — nada foi apagado, nem agendamentos, nem Finanças.", "error"));
             });
           });
           var noBtn = document.createElement("button");
           noBtn.type = "button";
           noBtn.className = "btn-ghost";
-          noBtn.textContent = "Cancelar";
+          noBtn.textContent = "Voltar, manter os agendamentos";
           noBtn.addEventListener("click", closeModal);
           actions.appendChild(yesBtn);
           actions.appendChild(noBtn);
@@ -5021,6 +5106,23 @@
               msgSlot.appendChild(notice);
             }
           }
+
+          /* "Limpar saldos": só com lançamento avulso carregado e
+             fora de uma limpeza em andamento. Carregando, com erro
+             ou sem nenhum avulso, fica desabilitado. */
+          var clearBtn = document.getElementById("finance-clear");
+          if (clearBtn) {
+            var clearableCount = Array.isArray(ownerFinance)
+              ? ownerFinance.filter(function (entry) { return !!entry; }).length
+              : 0;
+            clearBtn.disabled = ownerFinanceClearing || clearableCount === 0;
+            var clearLabel = document.getElementById("finance-clear-label");
+            if (clearLabel) {
+              clearLabel.textContent = ownerFinanceClearing ? "Limpando…" : "Limpar saldos";
+            }
+          }
+          var refreshBtn = document.getElementById("finance-refresh");
+          if (refreshBtn) refreshBtn.disabled = ownerFinanceClearing;
 
           var totals = financeTotals();
           summary.innerHTML = "";
@@ -5168,6 +5270,7 @@
             del.type = "button";
             del.className = "e-delete";
             del.textContent = "Excluir";
+            del.disabled = ownerFinanceClearing;
             del.setAttribute("aria-label", "Excluir lançamento " + desc.textContent);
             del.addEventListener("click", function () { confirmDeleteFinanceEntry(entry); });
             row.appendChild(main);
@@ -5195,6 +5298,7 @@
 
         function submitFinanceEntry(e) {
           e.preventDefault();
+          if (ownerFinanceClearing) return;
           var descInput = document.getElementById("finance-description");
           var amountInput = document.getElementById("finance-amount");
           var dateInput = document.getElementById("finance-date");
@@ -5265,6 +5369,7 @@
         }
 
         function confirmDeleteFinanceEntry(entry) {
+          if (ownerFinanceClearing) return;
           var amount = parsePrice(entry.amount);
           var modal = openModal();
           modal.appendChild(modalTitle("Excluir lançamento?"));
@@ -5314,6 +5419,129 @@
           noBtn.className = "btn-ghost";
           noBtn.textContent = "Voltar, manter o lançamento";
           noBtn.addEventListener("click", closeModal);
+          actions.appendChild(yesBtn);
+          actions.appendChild(noBtn);
+          modal.appendChild(actions);
+          noBtn.focus();
+        }
+
+        /* Limpar saldos (só na aba Finanças): apaga SOMENTE os
+           lançamentos avulsos carregados, um a um, pela mesma RPC
+           de excluir um lançamento. Agendamento nenhum é apagado:
+           os valores vindos de agendamentos continuam nos totais.
+           Para limpar agendamentos antigos, existe o botão próprio
+           na aba Agendamentos. */
+        function confirmClearFinance() {
+          if (ownerFinanceClearing || !Array.isArray(ownerFinance)) return;
+          var entries = ownerFinance.filter(function (entry) { return !!entry; });
+          if (!entries.length) return;
+          var total = 0;
+          entries.forEach(function (entry) {
+            var amount = parsePrice(entry.amount);
+            if (isFinite(amount)) total += amount;
+          });
+          var modal = openModal();
+          modal.appendChild(modalTitle("Limpar saldos?"));
+          modal.appendChild(modalDesc(
+            "Isso apaga SOMENTE os " + entries.length +
+            (entries.length === 1 ? " lançamento avulso" : " lançamentos avulsos") +
+            " (ganhos lançados à mão) exibidos nas Finanças" +
+            (entries.length > 20 ? ", inclusive os que não aparecem entre os 20 mais recentes" : "") +
+            ". Não dá para desfazer. Os agendamentos NÃO são apagados: os valores vindos de " +
+            "agendamentos continuam nos totais."));
+          modal.appendChild(modalRows([
+            ["Lançamentos avulsos", String(entries.length)],
+            ["Total avulso", money(total)],
+            ["Agendamentos", "Não serão apagados"]
+          ]));
+          var msgSlot = document.createElement("div");
+          modal.appendChild(msgSlot);
+          var actions = document.createElement("div");
+          actions.className = "modal-actions";
+          var yesBtn = document.createElement("button");
+          yesBtn.type = "button";
+          yesBtn.className = "btn-danger";
+          yesBtn.textContent = "Sim, limpar saldos";
+          var noBtn = document.createElement("button");
+          noBtn.type = "button";
+          noBtn.className = "btn-ghost";
+          noBtn.textContent = "Voltar, manter os saldos";
+          noBtn.addEventListener("click", closeModal);
+          yesBtn.addEventListener("click", function () {
+            if (ownerFinanceClearing) return;
+            ownerFinanceClearing = true;
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+            yesBtn.textContent = "Limpando… 0 de " + entries.length;
+            msgSlot.innerHTML = "";
+            /* Desabilita Limpar saldos/Atualizar/Excluir na tela
+               enquanto apaga, mesmo se fechar esta janela. */
+            renderFinance();
+            var deletedIds = [];
+            var failed = [];
+            var done = 0;
+            var chain = Promise.resolve();
+            entries.forEach(function (entry) {
+              chain = chain.then(function () {
+                if (entry.id == null) {
+                  failed.push(entry);
+                  return null;
+                }
+                return rpc("delete_barbearia_finance", {
+                  p_password: ownerPassword,
+                  p_id: entry.id
+                }).then(function (ok) {
+                  if (ok) deletedIds.push(entry.id);
+                  else failed.push(entry);
+                }).catch(function () {
+                  failed.push(entry);
+                });
+              }).then(function () {
+                done += 1;
+                yesBtn.textContent = "Limpando… " + done + " de " + entries.length;
+              });
+            });
+            chain.then(function () {
+              ownerFinanceClearing = false;
+              /* Sai da lista só o que apagou de verdade. O que
+                 falhou continua, e lançamento novo que tenha
+                 entrado durante a limpeza também fica. */
+              if (Array.isArray(ownerFinance)) {
+                ownerFinance = ownerFinance.filter(function (item) {
+                  return !item || deletedIds.indexOf(item.id) === -1;
+                });
+              }
+              ownerFinanceError = false;
+              closeModal();
+              if (!failed.length) {
+                ownerFinanceNotice = {
+                  kind: "ok",
+                  text: "Saldos limpos: " + deletedIds.length +
+                    (deletedIds.length === 1 ? " lançamento avulso apagado" : " lançamentos avulsos apagados") +
+                    " (" + money(total) + "). Os agendamentos não foram apagados e os valores " +
+                    "deles continuam nos totais, que já atualizaram."
+                };
+              } else if (deletedIds.length) {
+                ownerFinanceNotice = {
+                  kind: "error",
+                  text: "Limpeza parcial: " + deletedIds.length + " de " + entries.length +
+                    (entries.length === 1 ? " lançamento avulso apagado" : " lançamentos avulsos apagados") +
+                    ", mas " + failed.length +
+                    (failed.length === 1 ? " não apagou e continua" : " não apagaram e continuam") +
+                    " na lista. Verifique sua internet e toque em Limpar saldos de novo para " +
+                    "tentar o restante. Os agendamentos não foram apagados."
+                };
+              } else {
+                ownerFinanceNotice = {
+                  kind: "error",
+                  text: "Não foi possível limpar os saldos: nenhum lançamento avulso foi apagado " +
+                    "e todos continuam na lista. Verifique sua internet e tente de novo. " +
+                    "Os agendamentos não foram apagados."
+                };
+              }
+              renderFinance();
+            });
+          });
           actions.appendChild(yesBtn);
           actions.appendChild(noBtn);
           modal.appendChild(actions);
