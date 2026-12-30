@@ -2103,6 +2103,7 @@
               popPick(btn);
               clearMissing("step-service");
               updateSummary();
+              scrollToStep("step-day");
             });
             elServices.appendChild(btn);
           });
@@ -2146,6 +2147,7 @@
                 buildTimes();
                 updateSummary();
                 fetchBookedSlots();
+                scrollToStep("step-time");
               });
               elDays.appendChild(btn);
             })(d, offset);
@@ -2723,15 +2725,36 @@
           elChosenSub.textContent = sub;
         }
 
+        /* Rolagem suave de um passo para o próximo do agendamento:
+           serviço → dia → horário → informações. Espera o próximo
+           quadro para o passo de destino já estar montado (horários
+           recém-criados, etapa de informações recém-revelada). */
+        function scrollToStep(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var reduceMotion = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          requestAnimationFrame(function () {
+            el.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+              block: "start"
+            });
+          });
+        }
+
         function revealDataStep() {
           if (!state.date || !state.time) return;
           updateChosenSummary();
-          if (!elStepData.hidden) return; // já visível: não rola de novo
-          elStepData.hidden = false;
-          elStepData.classList.add("just-revealed");
-          setTimeout(function () { elStepData.classList.remove("just-revealed"); }, 600);
-          requestAnimationFrame(function () {
-            elStepData.scrollIntoView({ behavior: "smooth", block: "start" });
+          var firstReveal = elStepData.hidden;
+          if (firstReveal) {
+            elStepData.hidden = false;
+            elStepData.classList.add("just-revealed");
+            setTimeout(function () { elStepData.classList.remove("just-revealed"); }, 600);
+          }
+          /* Rola para as informações em toda escolha de horário,
+             mesmo trocando um horário já escolhido. */
+          scrollToStep("step-data");
+          if (firstReveal) {
             var finePointer = window.matchMedia &&
               window.matchMedia("(pointer: fine)").matches;
             if (finePointer) {
@@ -2739,7 +2762,7 @@
                 (elNome.value.trim() ? elTelefone : elNome).focus({ preventScroll: true });
               }, 550);
             }
-          });
+          }
         }
 
         /* ---------- Resumo ---------- */
