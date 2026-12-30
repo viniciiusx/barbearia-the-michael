@@ -846,9 +846,58 @@
       .cancel-success-actions a.btn-gold { text-decoration: none; }
       .success-note { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; }
       .arrive-box { border: 2px solid var(--gold); border-radius: 14px; padding: 16px; margin-bottom: 18px; background: var(--bg-2); text-align: center; }
+      .arrive-box.arrive-alert {
+        border-width: 3px;
+        background: linear-gradient(180deg, rgba(224,170,62,.22), var(--bg-2));
+        box-shadow: 0 0 0 4px rgba(224,170,62,.16), 0 14px 34px rgba(0,0,0,.38);
+        animation: arrive-alert 1.05s ease-in-out 3;
+      }
       .arrive-box .arrive-title { font-family: "Bebas Neue", "Archivo", sans-serif; font-size: 26px; line-height: 1.1; color: var(--gold); text-transform: uppercase; margin: 0 0 6px; }
+      .arrive-box.arrive-alert .arrive-title { font-size: 32px; }
       .arrive-box p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
       .arrive-box p strong { color: var(--gold); }
+      @keyframes arrive-alert {
+        0%, 100% { transform: translateX(0) scale(1); }
+        18% { transform: translateX(-5px) scale(1.015); }
+        36% { transform: translateX(5px) scale(1.015); }
+        54% { transform: translateX(-4px) scale(1.01); }
+        72% { transform: translateX(4px) scale(1.01); }
+      }
+      .reminder-box {
+        border: 2px solid var(--gold); border-radius: 14px; padding: 16px;
+        margin-bottom: 18px; background: var(--card-2); text-align: center;
+      }
+      .reminder-box h3 {
+        font-family: "Bebas Neue", "Archivo", sans-serif; font-weight: 400;
+        font-size: 27px; line-height: 1.05; margin: 0 0 6px;
+        color: var(--gold-2); text-transform: uppercase;
+      }
+      .reminder-box p { margin: 0 0 12px; color: var(--ink); font-size: 15px; line-height: 1.5; }
+      .reminder-box p strong { color: var(--gold); }
+      .reminder-box .btn-gold { width: 100%; min-height: 54px; }
+      .reminder-box .reminder-status { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+      .reminder-box .reminder-status.ok { color: var(--ok); font-weight: 700; }
+      .reminder-box .reminder-status.error { color: var(--error); font-weight: 700; }
+      .client-reminder-toast {
+        position: fixed; z-index: 400; top: calc(14px + env(safe-area-inset-top, 0px));
+        left: 50%; transform: translateX(-50%);
+        width: min(520px, calc(100vw - 28px));
+        border: 3px solid var(--gold); border-radius: 18px; padding: 18px;
+        background: #21180d; color: var(--ink); text-align: center;
+        box-shadow: 0 22px 54px rgba(0,0,0,.58), 0 0 0 5px rgba(224,170,62,.18);
+        animation: client-reminder-in .45s cubic-bezier(.34,1.56,.64,1) both;
+      }
+      .client-reminder-toast h2 {
+        font-family: "Bebas Neue", "Archivo", sans-serif; font-weight: 400;
+        font-size: 34px; line-height: 1; margin: 0 0 8px;
+        color: var(--gold); text-transform: uppercase;
+      }
+      .client-reminder-toast p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; }
+      .client-reminder-toast .btn-gold { width: 100%; min-height: 52px; }
+      @keyframes client-reminder-in {
+        from { opacity: 0; transform: translate(-50%, -24px) scale(.96); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
       .time.occupied { opacity: .45; }
       .float-whats {
         position: fixed; right: 16px; z-index: 60;
@@ -3154,6 +3203,482 @@
           return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
         }
 
+        /* ---------- Lembrete vibrando do cliente ----------
+           Ao confirmar, o aparelho vibra e o aviso de chegar 10 min
+           antes ganha destaque. Se o cliente ativar, guardamos neste
+           aparelho um lembrete para 40 min antes do corte (sem nome
+           nem telefone). Com permissão de notificação, tentamos usar
+           o agendamento local do navegador quando ele oferece esse
+           recurso; sem ele, o alerta dispara com o site/app aberto e
+           também assim que ele for reaberto dentro da janela útil.
+           A inscrição push existente continua sendo só do
+           profissional: cliente não entra nela para não receber os
+           avisos internos da barbearia. */
+        var CLIENT_REMINDER_KEY = "barbearia-the-michael-lembretes-cliente-v1";
+        var CLIENT_REMINDER_VIBRATION = [500, 150, 500, 150, 800];
+        var clientReminderTimer = null;
+        var clientRemindersMemory = null;
+
+        function vibrateAlert(pattern) {
+          try {
+            if (navigator.vibrate) {
+              navigator.vibrate(pattern === undefined ? CLIENT_REMINDER_VIBRATION : pattern);
+            }
+          } catch (e) {}
+        }
+
+        function clientReminderId(dateIso, time, serviceName) {
+          return String(dateIso) + "T" + String(time) + "|" + String(serviceName || "Serviço");
+        }
+
+        /* A barbearia fica em Teresina (America/Fortaleza, UTC-3).
+           Guardar o instante absoluto evita o lembrete sair na hora
+           errada se o celular estiver em outro fuso. */
+        function bookingTimestamp(dateIso, time) {
+          var d = String(dateIso || "").split("-");
+          var t = String(time || "").split(":");
+          if (d.length !== 3 || t.length < 2) return NaN;
+          return Date.UTC(+d[0], +d[1] - 1, +d[2], (+t[0] || 0) + 3, +t[1] || 0);
+        }
+
+        function fortalezaTimeLabel(timestamp) {
+          var d = new Date(timestamp - 3 * 60 * 60 * 1000);
+          return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+        }
+
+        function brazilianDateLabel(dateIso) {
+          var d = String(dateIso || "").split("-");
+          return d.length === 3 ? d[2] + "/" + d[1] + "/" + d[0] : String(dateIso || "");
+        }
+
+        function readClientReminders() {
+          try {
+            var raw = window.localStorage.getItem(CLIENT_REMINDER_KEY);
+            var list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+          } catch (e) {
+            return clientRemindersMemory ? clientRemindersMemory.slice() : [];
+          }
+        }
+
+        function writeClientReminders(list) {
+          try {
+            window.localStorage.setItem(CLIENT_REMINDER_KEY, JSON.stringify(list));
+            clientRemindersMemory = null;
+            return true;
+          } catch (e) {
+            clientRemindersMemory = list.slice();
+            return false;
+          }
+        }
+
+        function makeClientReminder(serviceName, dateIso, time) {
+          var appointmentAt = bookingTimestamp(dateIso, time);
+          return {
+            id: clientReminderId(dateIso, time, serviceName),
+            service: String(serviceName || "Serviço"),
+            date: String(dateIso),
+            time: String(time),
+            appointmentAt: appointmentAt,
+            remindAt: appointmentAt - 40 * 60 * 1000,
+            arrivalAt: appointmentAt - 10 * 60 * 1000,
+            notifiedAt: null,
+            triggerScheduled: false
+          };
+        }
+
+        function saveClientReminder(reminder) {
+          var list = readClientReminders().filter(function (item) {
+            return item && item.id !== reminder.id;
+          });
+          list.push(reminder);
+          writeClientReminders(list);
+          scheduleClientReminderCheck();
+          return reminder;
+        }
+
+        function findClientReminder(id) {
+          var list = readClientReminders();
+          for (var i = 0; i < list.length; i++) {
+            if (list[i] && list[i].id === id) return list[i];
+          }
+          return null;
+        }
+
+        function clientNotificationsSupported() {
+          return "Notification" in window && "serviceWorker" in navigator;
+        }
+
+        function clientNotificationRegistration() {
+          return navigator.serviceWorker.register("sw.js").then(function () {
+            return Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise(function (resolve, reject) {
+                setTimeout(function () { reject(new Error("sw-timeout")); }, 10000);
+              })
+            ]);
+          });
+        }
+
+        function requestClientNotificationPermission() {
+          return new Promise(function (resolve) {
+            if (!("Notification" in window)) { resolve("unsupported"); return; }
+            try {
+              var result = Notification.requestPermission(function (permission) {
+                resolve(permission);
+              });
+              if (result && typeof result.then === "function") {
+                result.then(resolve, function () { resolve(Notification.permission); });
+              }
+            } catch (e) {
+              resolve(Notification.permission);
+            }
+          });
+        }
+
+        function clientReminderBody(reminder) {
+          return "Seu horário é " + brazilianDateLabel(reminder.date) + " às " + reminder.time +
+            " (" + reminder.service + "). Prepare-se para chegar às " +
+            fortalezaTimeLabel(reminder.arrivalAt) + ", 10 minutos antes.";
+        }
+
+        function clientReminderNotificationOptions(reminder) {
+          return {
+            body: clientReminderBody(reminder),
+            icon: "icon-192.png",
+            badge: "badge.png",
+            tag: "lembrete-cliente-" + reminder.id,
+            renotify: true,
+            requireInteraction: true,
+            silent: false,
+            timestamp: reminder.remindAt,
+            vibrate: CLIENT_REMINDER_VIBRATION,
+            data: { url: "/#agendar" }
+          };
+        }
+
+        function showClientReminderNotification(reminder) {
+          if (!clientNotificationsSupported() || Notification.permission !== "granted") {
+            return Promise.resolve(false);
+          }
+          return clientNotificationRegistration().then(function (registration) {
+            return registration.showNotification(
+              "⏰ Chegue 10 minutos antes!",
+              clientReminderNotificationOptions(reminder)
+            ).then(function () { return true; });
+          }).catch(function () {
+            try {
+              new Notification("⏰ Chegue 10 minutos antes!", {
+                body: clientReminderBody(reminder),
+                tag: "lembrete-cliente-" + reminder.id
+              });
+              return true;
+            } catch (e) {
+              return false;
+            }
+          });
+        }
+
+        /* Alguns navegadores oferecem notificação local agendada
+           (TimestampTrigger). Só usamos quando o recurso existe de
+           verdade; nos outros, não chamamos showNotification agora
+           para não disparar o aviso antes da hora. */
+        function tryScheduleTriggeredClientReminder(reminder) {
+          if (!clientNotificationsSupported() || Notification.permission !== "granted" ||
+              reminder.triggerScheduled || reminder.remindAt <= Date.now() + 5000 ||
+              !("TimestampTrigger" in window) ||
+              !("showTrigger" in Notification.prototype)) {
+            return Promise.resolve(false);
+          }
+          return clientNotificationRegistration().then(function (registration) {
+            var options = clientReminderNotificationOptions(reminder);
+            options.showTrigger = new window.TimestampTrigger(reminder.remindAt);
+            return registration.showNotification("⏰ Chegue 10 minutos antes!", options);
+          }).then(function () {
+            var list = readClientReminders();
+            list.forEach(function (item) {
+              if (item && item.id === reminder.id) item.triggerScheduled = true;
+            });
+            writeClientReminders(list);
+            reminder.triggerScheduled = true;
+            return true;
+          }).catch(function () { return false; });
+        }
+
+        function closeTriggeredClientReminder(reminder) {
+          if (!clientNotificationsSupported()) return;
+          clientNotificationRegistration().then(function (registration) {
+            if (!registration.getNotifications) return null;
+            return registration.getNotifications({
+              tag: "lembrete-cliente-" + reminder.id,
+              includeTriggered: true
+            });
+          }).then(function (notifications) {
+            (notifications || []).forEach(function (notification) {
+              try { notification.close(); } catch (e) {}
+            });
+          }).catch(function () {});
+        }
+
+        function removeClientReminderForBooking(dateIso, time, serviceName) {
+          var id = clientReminderId(dateIso, time, serviceName);
+          var removed = null;
+          var list = readClientReminders().filter(function (item) {
+            if (item && item.id === id) { removed = item; return false; }
+            return !!item;
+          });
+          writeClientReminders(list);
+          if (removed) closeTriggeredClientReminder(removed);
+          scheduleClientReminderCheck();
+        }
+
+        function showClientReminderToast(reminder) {
+          var old = document.querySelector(".client-reminder-toast");
+          if (old) old.remove();
+          var toast = document.createElement("div");
+          toast.className = "client-reminder-toast";
+          toast.setAttribute("role", "alert");
+          toast.setAttribute("aria-live", "assertive");
+          var title = document.createElement("h2");
+          title.textContent = "Chegue 10 minutos antes!";
+          toast.appendChild(title);
+          var text = document.createElement("p");
+          text.textContent = clientReminderBody(reminder);
+          toast.appendChild(text);
+          var okBtn = document.createElement("button");
+          okBtn.type = "button";
+          okBtn.className = "btn-gold";
+          okBtn.textContent = "Entendi, vou chegar às " + fortalezaTimeLabel(reminder.arrivalAt);
+          okBtn.addEventListener("click", function () {
+            vibrateAlert(0);
+            toast.remove();
+          });
+          toast.appendChild(okBtn);
+          document.body.appendChild(toast);
+          okBtn.focus({ preventScroll: true });
+        }
+
+        function fireClientReminder(reminder) {
+          var list = readClientReminders();
+          list.forEach(function (item) {
+            if (item && item.id === reminder.id) item.notifiedAt = Date.now();
+          });
+          writeClientReminders(list);
+          vibrateAlert(CLIENT_REMINDER_VIBRATION);
+          /* Se a tela de sucesso já está aberta, ela é o alerta visual;
+             nos outros casos mostramos a faixa forte por cima da página. */
+          if (!elModalBackdrop || elModalBackdrop.hidden) {
+            showClientReminderToast(reminder);
+          }
+          if (!reminder.triggerScheduled) {
+            showClientReminderNotification(reminder);
+          }
+        }
+
+        function scheduleClientReminderCheck() {
+          if (clientReminderTimer) clearTimeout(clientReminderTimer);
+          var now = Date.now();
+          var nextAt = null;
+          readClientReminders().forEach(function (item) {
+            if (!item || item.notifiedAt || !isFinite(item.remindAt)) return;
+            if (item.remindAt > now && (nextAt === null || item.remindAt < nextAt)) {
+              nextAt = item.remindAt;
+            }
+          });
+          if (nextAt !== null) {
+            clientReminderTimer = setTimeout(
+              checkClientReminders,
+              Math.max(250, Math.min(nextAt - now, 60 * 60 * 1000))
+            );
+          }
+        }
+
+        function checkClientReminders() {
+          var now = Date.now();
+          var changed = false;
+          var due = [];
+          var list = readClientReminders().filter(function (item) {
+            if (!item || !isFinite(item.appointmentAt) || !isFinite(item.remindAt)) {
+              changed = true;
+              return false;
+            }
+            /* Depois de 2h do horário, o lembrete não serve mais. */
+            if (now > item.appointmentAt + 2 * 60 * 60 * 1000) {
+              changed = true;
+              return false;
+            }
+            if (!item.notifiedAt && item.remindAt <= now &&
+                now <= item.appointmentAt + 30 * 60 * 1000) {
+              due.push(item);
+            } else if (!item.notifiedAt && now > item.appointmentAt + 30 * 60 * 1000) {
+              item.notifiedAt = now;
+              changed = true;
+            }
+            return true;
+          });
+          if (changed) writeClientReminders(list);
+          due.forEach(fireClientReminder);
+          scheduleClientReminderCheck();
+        }
+
+        function buildClientReminderBox(serviceName, date, time) {
+          var reminder = makeClientReminder(serviceName, isoDate(date), time);
+          if (!isFinite(reminder.appointmentAt) || reminder.appointmentAt <= Date.now()) return null;
+
+          var box = document.createElement("div");
+          box.className = "reminder-box";
+          var title = document.createElement("h3");
+          title.textContent = "Lembrete vibrando no celular";
+          box.appendChild(title);
+
+          var remindLabel = fortalezaTimeLabel(reminder.remindAt);
+          var arrivalLabel = fortalezaTimeLabel(reminder.arrivalAt);
+          var text = document.createElement("p");
+          if (reminder.remindAt > Date.now()) {
+            text.innerHTML = "Ative para receber um alerta vibrando às <strong></strong>, " +
+              "40 minutos antes do corte, lembrando de chegar às <strong></strong> — " +
+              "10 minutos antes do horário marcado.";
+          } else {
+            text.innerHTML = "Seu horário está chegando. Ative para receber agora um alerta " +
+              "vibrando e chegar às <strong></strong> — 10 minutos antes do horário marcado.";
+          }
+          var strongs = text.querySelectorAll("strong");
+          if (strongs.length > 1) {
+            strongs[0].textContent = remindLabel;
+            strongs[1].textContent = arrivalLabel;
+          } else if (strongs.length === 1) {
+            strongs[0].textContent = arrivalLabel;
+          }
+          box.appendChild(text);
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-gold";
+          btn.textContent = reminder.remindAt > Date.now()
+            ? "Ativar lembrete vibrando"
+            : "Receber alerta vibrando agora";
+          box.appendChild(btn);
+
+          var status = document.createElement("p");
+          status.className = "reminder-status";
+          status.setAttribute("role", "status");
+          box.appendChild(status);
+
+          function paintStatus(message, kind) {
+            status.textContent = message || "";
+            status.className = "reminder-status" + (kind ? " " + kind : "");
+          }
+
+          function paintActivated(triggerScheduled) {
+            btn.disabled = true;
+            btn.textContent = "✓ Lembrete vibrando ativado";
+            if (reminder.remindAt <= Date.now()) {
+              paintStatus("Alerta vibrando enviado agora. Chegue às " + arrivalLabel + ".", "ok");
+            } else if (triggerScheduled) {
+              paintStatus(
+                "Ativado ✓ O celular vai vibrar às " + remindLabel +
+                ", mesmo com o site fechado. Mantenha as notificações permitidas.", "ok");
+            } else {
+              paintStatus(
+                "Ativado neste aparelho ✓ O alerta vibra às " + remindLabel +
+                " com o app/site aberto e aparece ao reabrir. Instale o app e permita " +
+                "notificações para não depender de lembrar sozinho.", "ok");
+            }
+          }
+
+          function activate() {
+            vibrateAlert([220, 90, 220]);
+            btn.disabled = true;
+            btn.textContent = "Ativando lembrete…";
+            paintStatus("Guardando o lembrete neste aparelho…");
+
+            var existing = findClientReminder(reminder.id);
+            if (existing) {
+              reminder.notifiedAt = existing.notifiedAt || null;
+              reminder.triggerScheduled = !!existing.triggerScheduled;
+            }
+            saveClientReminder(reminder);
+
+            if (!clientNotificationsSupported()) {
+              btn.disabled = true;
+              btn.textContent = "✓ Lembrete salvo neste aparelho";
+              paintStatus(
+                isIOSDevice() && !isStandaloneApp()
+                  ? "No iPhone, instale o app pela tela inicial e abra por lá para permitir notificações. " +
+                    "Por enquanto, o alerta vibra se o site estiver aberto às " + remindLabel + "."
+                  : "Este navegador não libera notificação do site. O alerta vibra se o site/app " +
+                    "estiver aberto às " + remindLabel + "; instalar o app ajuda a não esquecer.",
+                "error");
+              checkClientReminders();
+              return;
+            }
+
+            requestClientNotificationPermission().then(function (permission) {
+              if (permission === "granted") {
+                return tryScheduleTriggeredClientReminder(reminder).then(function (scheduled) {
+                  paintActivated(scheduled || reminder.triggerScheduled);
+                  checkClientReminders();
+                });
+              }
+              if (permission === "denied") {
+                btn.disabled = true;
+                btn.textContent = "✓ Lembrete salvo neste aparelho";
+                paintStatus(
+                  "Notificações bloqueadas neste navegador. O alerta ainda vibra se o site/app " +
+                  "estiver aberto às " + remindLabel + ". Para receber com ele fechado, libere " +
+                  "as notificações nas configurações do site e agende/ative de novo.", "error");
+                checkClientReminders();
+                return null;
+              }
+              btn.disabled = false;
+              btn.textContent = "Tentar ativar de novo";
+              paintStatus(
+                "Você fechou o pedido de permissão. Toque de novo e escolha Permitir para " +
+                "receber o alerta vibrando.", "error");
+              checkClientReminders();
+              return null;
+            }).catch(function () {
+              btn.disabled = false;
+              btn.textContent = "Tentar ativar de novo";
+              paintStatus(
+                "Não foi possível ativar a notificação agora, mas o lembrete ficou salvo " +
+                "neste aparelho para avisar com o site/app aberto.", "error");
+              checkClientReminders();
+            });
+          }
+
+          btn.addEventListener("click", activate);
+
+          var existing = findClientReminder(reminder.id);
+          if (existing) {
+            reminder.notifiedAt = existing.notifiedAt || null;
+            reminder.triggerScheduled = !!existing.triggerScheduled;
+            setTimeout(function () { paintActivated(reminder.triggerScheduled); }, 0);
+          } else if (clientNotificationsSupported() && Notification.permission === "granted") {
+            /* Quem já permitiu notificações não precisa autorizar de novo. */
+            setTimeout(activate, 0);
+          } else if (!clientNotificationsSupported()) {
+            paintStatus(
+              isIOSDevice() && !isStandaloneApp()
+                ? "No iPhone, o alerta com o site fechado precisa do app instalado na tela inicial."
+                : "Sem notificação liberada, o alerta funciona com o site/app aberto.");
+          } else if (Notification.permission === "denied") {
+            paintStatus("As notificações estão bloqueadas neste navegador; o lembrete local ainda pode avisar com o site/app aberto.", "error");
+          }
+
+          return box;
+        }
+
+        /* Ao abrir/voltar para o site, confere lembretes vencidos e
+           agenda o próximo enquanto a página estiver viva. */
+        checkClientReminders();
+        setInterval(checkClientReminders, 30000);
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) checkClientReminders();
+        });
+        window.addEventListener("focus", checkClientReminders);
+        window.addEventListener("pageshow", checkClientReminders);
+
         function showSummary(nome, phone) {
           var modal = openModal();
           modal.appendChild(modalTitle("Confira seu agendamento"));
@@ -3241,9 +3766,10 @@
           modal.appendChild(seal);
           modal.appendChild(modalTitle("Agendamento confirmado!"));
           modal.appendChild(modalDesc("Seu horário está reservado e a barbearia já recebeu o aviso do seu agendamento."));
+          vibrateAlert(CLIENT_REMINDER_VIBRATION);
           var arriveBox = document.createElement("div");
-          arriveBox.className = "arrive-box";
-          arriveBox.setAttribute("role", "status");
+          arriveBox.className = "arrive-box arrive-alert";
+          arriveBox.setAttribute("role", "alert");
           var arriveTitle = document.createElement("p");
           arriveTitle.className = "arrive-title";
           arriveTitle.textContent = "Chegue 10 minutos antes";
@@ -3255,6 +3781,8 @@
           arriveText.querySelectorAll("strong")[1].textContent = time;
           arriveBox.appendChild(arriveText);
           modal.appendChild(arriveBox);
+          var reminderBox = buildClientReminderBox(service.name, date, time);
+          if (reminderBox) modal.appendChild(reminderBox);
           var successRows = [
             ["Serviço", service.name],
             ["Dia", dateLabel(date)],
@@ -3439,6 +3967,8 @@
                 return;
               }
               closeModal();
+              removeClientReminderForBooking(
+                String(bk.booking_date || "").slice(0, 10), timeText, serviceName);
               cancelFound = cancelFound.filter(function (other) {
                 return String(other.id) !== String(bk.id);
               });
